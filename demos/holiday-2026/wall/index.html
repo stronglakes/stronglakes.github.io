@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' blob: data:; form-action 'none'; base-uri 'none'">
+  <script src="../shared/demo.js"></script>
+  <link rel="stylesheet" href="../shared/demo.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#071b31">
+  <title>Holiday Party Photo Wall</title>
+  <link rel="icon" href="../invitation/assets/img/favicon/favicon.ico">
+  <link rel="stylesheet" href="wall.css">
+  <script src="../invitation/assets/js/qrcode.min.js" defer></script>
+  <script src="wall.js?v=523" defer></script>
+</head>
+<body>
+  <main>
+    <section id="login" class="setup" aria-labelledby="login-title">
+      <img class="setup-logo" width="280" height="104" src="../invitation/img/subin-logo.webp" alt="Subin Law">
+      <h1 id="login-title">Holiday Party photo wall</h1>
+      <form id="login-form"><label for="pin">Enter your PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" required><button type="submit">Unlock</button></form>
+      <p id="message" role="alert"></p>
+    </section>
+    <section id="ready" class="setup" hidden><img class="setup-logo" width="280" height="104" src="../invitation/img/subin-logo.webp" alt="Subin Law"><h1>Holiday Party photo wall</h1><p>Ready to share the celebration.</p><button id="start" type="button">Start</button><button id="lock" class="secondary" type="button">Lock</button></section>
+    <section id="wall" class="wall" aria-label="Event photos" hidden>
+      <div id="slides" class="slides" aria-live="off"><div class="slide"><img class="backdrop" width="1080" height="1350" alt=""><img class="photo" width="1080" height="1350" alt="Event photo"></div><div class="slide"><img class="backdrop" width="1080" height="1350" alt=""><img class="photo" width="1080" height="1350" alt="Event photo"></div></div>
+      <div id="empty" class="empty"><h1 class="empty-brand"><img class="empty-logo" width="280" height="104" src="../invitation/img/subin-event-logo.webp" alt="Subin"><img class="empty-title" width="989" height="357" src="../invitation/img/holiday-party-title-pass.svg" alt="Holiday Party"></h1><div class="qr qr-large"></div><p>Share your photos</p></div>
+      <div class="branding"><img width="280" height="104" src="../invitation/img/subin-logo.webp" alt="Subin Law"><div class="share"><div class="qr"></div><span>Share your photos</span></div></div>
+      <div id="wall-controls" class="wall-controls" hidden><button id="toggle-pause" type="button">Pause</button></div>
+    </section>
+  </main>
+</body>
+</html>

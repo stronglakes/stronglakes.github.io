@@ -1,0 +1,652 @@
+/* ==========================================================================
+   Liquid Glass
+   ==========================================================================
+   A reusable recreation of Apple's iOS 26 / macOS Tahoe "Liquid Glass" material,
+   as opposed to flat glassmorphism (backdrop-filter: blur() + rgba background).
+   Loaded after custom.css so it wins on the selectors it shares with it.
+
+   What each of the 8 traits from the brief maps to, in CSS terms:
+     1. Fill + sheen + edge + shadows -> blur removed for performance (T55)
+     2. Refraction / lensing          -> SVG refraction removed for performance
+                                          (T53); backdrop blur removed in T55.
+     3. Specular edge highlight       -> layered box-shadow (works everywhere,
+                                          incl. ::before/::after) + an optional
+                                          gradient-ring ::after on real elements
+     4. Adaptive light/dark tint      -> --lg-tint-* driven by the site's
+                                          existing [color-scheme] attribute
+     5. Corner radius                 -> left as-is per component (main.css) -
+                                          not overridden here, by request
+     6. Depth (outer shadow + inner glow) -> combined in the same box-shadow stack
+     7. Spring hover/active response,
+        cursor-following highlight    -> --lg-spring cubic-bezier + --lg-mx/--lg-my
+                                          custom properties (set by js/liquid-glass.js)
+     8. Graceful degradation          -> @supports fallbacks throughout, and the
+                                          box-shadow/tint alone already reads as
+                                          "glass" with zero JS/filter support
+   ========================================================================== */
+
+:root {
+  --lg-blur: 20px;
+  --lg-saturate: 180%;
+  --lg-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Light backdrop behind the glass -> same alpha values as dark mode below (per request: the
+   glass should be equally translucent in both themes), just recolored for a light backdrop -
+   white where dark mode uses white/dark-gray, the site's navy brand tone where dark mode
+   uses black, since a literal black shadow/tint would read as dirty on a white surface. */
+:root[color-scheme="light"] {
+  --lg-panel-fill: rgba(242, 242, 247, 0.9); /* iOS systemGray6 light #F2F2F7 (T59) */
+  --lg-glass-fill: rgba(255, 255, 255, 0.22);
+  --lg-glass-sheen: linear-gradient(135deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.08) 38%,
+    rgba(255, 255, 255, 0) 60%,
+    rgba(255, 255, 255, 0.18) 100%);
+  --lg-glass-edge: rgba(255, 255, 255, 0.7);
+  --lg-tint: rgba(255, 255, 255, 0.40);
+  --lg-tint-strong: rgba(255, 255, 255, 0.80);
+  --lg-specular-top: rgba(255, 255, 255, 0.45);
+  --lg-specular-bottom: rgba(16, 52, 100, 0.02);
+  --lg-inner-top: rgba(255, 255, 255, 0.16);
+  --lg-inner-bottom: rgba(16, 52, 100, 0.40);
+  --lg-ambient: rgba(16, 52, 100, 0.45);
+  --lg-fallback-bg: rgba(255, 255, 255, 0.86);
+}
+
+/* Dark backdrop behind the glass -> lighter, brighter tint (matches trait 4) */
+:root[color-scheme="dark"] {
+  --lg-panel-fill: rgba(28, 28, 30, 0.9); /* iOS systemGray6 dark #1C1C1E (T59) */
+  --lg-glass-fill: rgba(32, 32, 34, 0.25);
+  --lg-glass-sheen: linear-gradient(135deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.03) 38%,
+    rgba(255, 255, 255, 0) 60%,
+    rgba(255, 255, 255, 0.08) 100%);
+  --lg-glass-edge: rgba(255, 255, 255, 0.22);
+  --lg-tint: rgba(32, 32, 34, 0.40);
+  --lg-tint-strong: rgba(24, 24, 26, 0.80);
+  --lg-specular-top: rgba(255, 255, 255, 0.45);
+  --lg-specular-bottom: rgba(255, 255, 255, 0.02);
+  --lg-inner-top: rgba(255, 255, 255, 0.16);
+  --lg-inner-bottom: rgba(0, 0, 0, 0.40);
+  --lg-ambient: rgba(0, 0, 0, 0.45);
+  --lg-fallback-bg: rgba(24, 24, 26, 0.86);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --lg-spring: ease;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Base material - adaptive fill, diagonal sheen, lit edge, layered depth shadow.
+   This alone (no JS, no SVG filter, no Paint Worklet) already reads as glass,
+   which is the fallback tier for browsers that support none of the enhancements.
+   -------------------------------------------------------------------------- */
+/* position: relative only where the element isn't already positioned.
+   Two kinds of exception here, both already "positioned" per main.css:
+   - .mxd-hero-05-videoblock__descr (doubled up as .mxd-attorney-hero__descr
+     in custom.css) relies on position: absolute to pin itself to the bottom
+     of its parallax photo - forcing `relative` here would win the cascade
+     (this file loads after custom.css) and silently break that anchor.
+   - The five ::before selectors (marquee/partners/tech-stack-v1&v2/team
+     career) are each main.css's "glass background fill" pseudo-element:
+     position: absolute; inset 0; z-index: -1, sized to cover its real parent
+     while staying out of flow. Forcing `relative` on THEM turned each one
+     from an invisible absolute backdrop into a real in-flow block - and
+     since their parent is `display: flex`, that block became an actual
+     (empty, blank) flex item sitting before the logo/text, squeezing both
+     into the remaining space. That's what showed up as a blank pill floating
+     next to the Education/Admissions/Partners/Team cards.
+   `absolute` already counts as "positioned" for the ::after/::before
+   pseudo-elements below, so none of these six need this rule at all. */
+.liquid-glass,
+.mxd-color-switcher,
+.btn-outline {
+  position: relative;
+}
+/* .btn-to-top is deliberately NOT in the list above: main.css already gives
+   it position: fixed (to pin it to the viewport corner) plus its own right/
+   bottom offsets. "fixed" already counts as positioned for the ::after ring
+   below, same as the absolute-positioned exceptions noted above - forcing
+   position: relative here (equal specificity, this file loads later, so it
+   would win) downgraded it from a fixed, viewport-pinned button to an
+   in-flow relatively-positioned one, which is why it was rendering off-
+   screen near the bottom of the page instead of floating over the content. */
+.liquid-glass,
+.mxd-color-switcher,
+.btn-outline,
+.tag-outline {
+  background-color: var(--lg-glass-fill);
+  background-image: var(--lg-glass-sheen);
+  -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+  border: 1px solid var(--lg-glass-edge);
+  box-shadow:
+    0 1px 0 var(--lg-inner-top) inset,
+    0 -14px 22px -16px var(--lg-inner-bottom) inset,
+    0 18px 46px -14px var(--lg-ambient);
+  transition:
+    box-shadow 0.5s var(--lg-spring),
+    background-color 0.5s var(--lg-spring);
+  transition:
+    box-shadow 0.5s var(--lg-spring),
+    background-color 0.5s var(--lg-spring);
+}
+
+/* Match main.css variant specificity so their old borders use the shared glass edge. */
+
+/* Buttons/tags: only the transparent, bordered variants (.btn-outline and the
+   .tag-outline* family) are given the glass treatment here - they already
+   read as "a border around empty space", which is exactly what glass fills.
+   The solid brand-color fills (.btn-accent/.btn-additional/.btn-opposite/
+   .btn-base/.btn-permanent and their .tag- equivalents) are left alone on
+   purpose: layering a translucent tint over them would just mute the brand
+   color, working against the whole point of a solid CTA. .btn-outline is
+   also the template's dominant button style (used on almost every CTA
+   across the site), so this covers the vast majority of buttons/tags without
+   touching the highlighted ones. */
+
+/* .mxd-hero-05-videoblock__descr is shared by two different cards: the
+   homepage hero (Eric's photo + the awards row) and the attorney-bio page's
+   name/role card (custom.css adds .mxd-attorney-hero__descr on top there,
+   which floats over a different photo per attorney). Both now use the same
+   shared recipe (base rule above: --lg-glass-fill, standard shadow) so the glass
+   opacity reads identically everywhere in the site, per request - there used
+   to be a firmer, non-adaptive tint/shadow here scoped to the attorney-bio
+   variant (tuned so the card stayed legible over an unpredictably bright
+   photo), but that made this one card visibly more opaque than every other
+   glass panel. If a future attorney photo turns out too bright for the
+   shared --lg-glass-fill to read against, fix it on that photo (an overlay/darken)
+   rather than reintroducing a page-specific opacity here. */
+
+/* The full-screen nav menu's "panel" isn't .mxd-menu__base (that one carries
+   the page-colored veil) - it's .hamburger__base, the small circle behind the
+   hamburger icon, which app.js Flip-animates from that button into
+   .mxd-menu__contain to become the whole menu surface. main.css originally
+   made this panel (and its text: --t-opp-bright etc., see the override
+   below) deliberately invert against the page - dark menu on the light
+   theme, light menu on the dark theme. Per request the menu now matches the
+   theme like every other glass surface instead: .hamburger__base is in the
+   shared selector list above, so it already gets the normal (matching)
+   sheen and specular/inner/ambient tokens for the current scheme. The
+   veil behind the panel keeps the shared --lg-glass-fill legible.
+   No SVG refraction on purpose - it's the one glass
+   surface that can span the full viewport, and that's too much backdrop
+   for a per-pixel filter. */
+
+/* Un-invert the menu's text/icon colors to match the background above: every
+   "opposite" text/font-weight custom property (main.css) that
+   .hamburger__line, .main-menu__link, .submenu__item a, .mxd-menu__caption,
+   .mxd-menu__data and .menu-promo__caption read from is redefined here,
+   scoped to the menu's wrapper, to equal its non-opposite counterpart - so
+   every one of those rules keeps working unmodified, it just resolves to
+   the matching color now. */
+
+/* Corner radius is intentionally left untouched here - every selector above
+   keeps whatever border-radius it already had from main.css (circle for the
+   two floating buttons, each card's own radius otherwise). The ::after
+   specular ring below uses border-radius: inherit, so it automatically
+   follows whatever that turns out to be. */
+
+/* T53/T55: SVG refraction and backdrop blur were removed for performance. */
+
+/* --------------------------------------------------------------------------
+   Specular edge ring (trait 3, enhanced) - a 1px gradient border, bright at
+   the top, faint at the bottom, cut out with a mask so only the ring shows.
+   Real elements only: ::before/::after targets above (marquee/partners/tech-
+   stack/team pseudo-fills) can't host their own ::after, and rely on the
+   box-shadow inset highlight from the base rule instead - still a real
+   specular edge, just without the gradient ring layered on top.
+   -------------------------------------------------------------------------- */
+.liquid-glass::after,
+.mxd-color-switcher::after,
+.btn-outline::after,
+.tag-outline::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(180deg, var(--lg-specular-top) 0%, transparent 40%, transparent 65%, var(--lg-specular-bottom) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Interactive response (trait 7) - spring hover/active + a cursor-following
+   specular highlight. Applied to the panels people actually click/hover
+   (demo/pricing/article cards, floating nav buttons); left off passive
+   background fills (partners/tech-stack tiles, marquee, pinned imagery).
+   -------------------------------------------------------------------------- */
+
+.btn-outline,
+.tag-outline {
+  --lg-mx: 50%;
+  --lg-my: 0%;
+  transition:
+    -webkit-transform 0.5s var(--lg-spring), box-shadow 0.5s var(--lg-spring), background-color 0.5s var(--lg-spring);
+  transition:
+    transform 0.5s var(--lg-spring), box-shadow 0.5s var(--lg-spring), background-color 0.5s var(--lg-spring);
+}
+/* T93: buttons and tags grow in place on hover instead of lifting, like the floating icons.
+   T94: the theme switch and the hamburger join them; the switch drops the template's
+   solid ::before fill and shrinking icon so it matches the other header buttons. */
+.mxd-color-switcher,
+.btn-default {
+  transition:
+    -webkit-transform 0.5s var(--lg-spring), box-shadow 0.5s var(--lg-spring), background-color 0.5s var(--lg-spring);
+  transition:
+    transform 0.5s var(--lg-spring), box-shadow 0.5s var(--lg-spring), background-color 0.5s var(--lg-spring);
+}
+
+.btn-outline:active,
+.tag-outline:active {
+  -webkit-transform: scale(0.985);
+          transform: scale(0.985);
+  transition-duration: 0.2s;
+}
+
+
+.btn-outline::before,
+.tag-outline::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--lg-mx) var(--lg-my), var(--lg-specular-top), transparent 45%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+
+/* The two floating nav controls keep their existing scale(1.04) hover from
+   main.css (untouched) - this only adds the spring easing and cursor glow. */
+
+.mxd-color-switcher {
+  --lg-mx: 50%;
+  --lg-my: 50%;
+}
+
+/* --------------------------------------------------------------------------
+   Glass text - translucent glyphs without a panel or backdrop filtering.
+   Keep typography and marquee transforms owned by the existing styles.
+   -------------------------------------------------------------------------- */
+@supports (background-clip: text) {
+
+  /* A luminous translucent fill keeps dark-theme glass from looking hollow. */
+  :root[color-scheme="dark"] .liquid-glass-text {
+    --lgt-base: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.55) 0%,
+      rgba(255, 255, 255, 0.28) 22%,
+      rgba(255, 255, 255, 0.14) 55%,
+      rgba(255, 255, 255, 0.22) 100%);
+    background-image: var(--lgt-base);
+    -webkit-text-stroke-color: var(--lg-specular-top);
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+  }
+
+  /* Headings need a stronger fill than the decorative marquee to stay clearly readable. */
+  :root[color-scheme="dark"] .hero-05-title .liquid-glass-text,
+  :root[color-scheme="dark"] .liquid-glass-text--strong {
+    --lgt-base: linear-gradient(180deg,
+      rgba(255, 255, 255, 1) 0%,
+      rgba(255, 255, 255, .85) 25%,
+      rgba(214, 226, 244, .5) 60%,
+      rgba(255, 255, 255, .8) 100%);
+    background-image: var(--lgt-base);
+    -webkit-text-stroke-color: rgba(255, 255, 255, .6);
+    filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .22)) drop-shadow(0 6px 14px rgba(0, 0, 0, .55));
+  }
+
+  /* Preserve the navy glass fill for the highlighted words in the section heading. */
+  :root[color-scheme="light"] .liquid-glass-text.liquid-glass-text--strong {
+    --lgt-base: linear-gradient(180deg,
+      rgba(255, 255, 255, .95) 0%,
+      rgba(255, 255, 255, .6) 28%,
+      rgba(16, 52, 100, .55) 58%,
+      rgba(16, 52, 100, .92) 100%);
+    -webkit-text-stroke-color: rgba(16, 52, 100, .55);
+    filter: drop-shadow(0 -1px 0 rgba(255, 255, 255, .9)) drop-shadow(0 2px 3px rgba(16, 52, 100, .35));
+  }
+
+  /* Navy edges and lower shading keep glass readable on a light page. */
+  :root[color-scheme="light"] .liquid-glass-text {
+    --lgt-base: linear-gradient(180deg,
+      var(--lg-specular-top) 0%,
+      var(--lg-specular-top) 20%,
+      var(--lg-tint) 38%,
+      var(--lg-inner-bottom) 72%,
+      var(--lg-ambient) 100%);
+    background-image: var(--lgt-base);
+    -webkit-text-stroke-color: var(--lg-inner-bottom);
+  }
+}
+
+
+/* Dark glass keeps the light-theme hero readable while preserving its cursor highlight. */
+@supports (background-clip: text) {
+  :root[color-scheme="light"] .hero-05-title .liquid-glass-text {
+    --lgt-base: linear-gradient(180deg,
+      rgba(70, 70, 70, 1) 0%,
+      #111 35%,
+      #000 100%);
+    -webkit-text-stroke-color: rgba(0, 0, 0, .6);
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .18));
+  }
+}
+
+/* Without text clipping, preserve the existing text color and no panel. */
+
+/* Keep the cursor highlight, but hold the contact modal card still on hover. */
+
+/* Hero-only light layers stay clipped to the glyphs and never affect layout. */
+@property --lgt-glow {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@supports (background-clip: text) {
+  :root[color-scheme] .hero-05-title .liquid-glass-text--luminous {
+    background-image:
+      radial-gradient(circle 16rem at var(--lg-mx, 50%) var(--lg-my, 50%),
+        rgba(255, 255, 255, calc(.85 * var(--lgt-glow))) 0%, transparent 60%),
+      var(--lgt-base);
+    background-size: 100% 100%, 100% 1lh;
+    background-repeat: no-repeat, repeat;
+    background-position: 0 0, 0 0;
+    transition: --lgt-glow .45s var(--lg-spring), filter .45s var(--lg-spring);
+  }
+
+  :root[color-scheme="light"].no-touch .hero-05-title .liquid-glass-text--luminous:hover {
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .18)) drop-shadow(0 0 16px rgba(0, 0, 0, .22));
+  }
+
+  :root[color-scheme="dark"].no-touch .hero-05-title .liquid-glass-text--luminous:hover {
+    filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .22)) drop-shadow(0 6px 14px rgba(0, 0, 0, .55)) drop-shadow(0 0 18px rgba(255, 255, 255, .28));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root[color-scheme] .hero-05-title .liquid-glass-text--luminous {
+      transition: none;
+    }
+  }
+}
+
+/* T55: one glass recipe everywhere, no backdrop-filter anywhere (cheapest on any GPU).
+   T56: the menu panel shares the same recipe without a veil behind it. */
+/* Match the desktop variant's specificity in main.css so it shares fill and edge. */
+
+/* T58: the expanded menu and mobile contact modal share a 90% theme tint
+   so their content reads over the page, retaining sheen and edge (no blur, no veil). */
+@media (max-width: 1199.98px) {
+  :root[color-scheme="dark"] .mxd-menu__contain .hamburger__base { background-color: var(--lg-panel-fill); }
+  :root[color-scheme="light"] .mxd-menu__contain .hamburger__base { background-color: var(--lg-panel-fill); }
+}
+
+
+/* ==========================================================================
+   Liquid Glass dialogs (ADR-11)
+   Opt-in surfaces for T61/T62; existing components keep their current recipe.
+   ========================================================================== */
+:root,
+:root[color-scheme="light"] {
+  --glass-bg: rgba(255, 255, 255, .33);
+  --glass-bg-strong: rgba(255, 255, 255, .32);
+  --glass-border: rgba(255, 255, 255, .75);
+  --glass-blur: blur(30px) saturate(200%);
+  --glass-overlay-blur: blur(24px) saturate(160%);
+  --glass-overlay: rgba(255, 255, 255, .12);
+  --glass-shadow: 0 12px 40px rgba(0, 0, 0, .10);
+  --glass-dim: rgba(0, 0, 0, .04);
+  --glass-radius-lg: 40px;
+  --glass-radius-md: 24px;
+  --glass-text: #161616;
+  --glass-text-muted: rgba(22, 22, 22, .62);
+  --glass-lite-bg: rgba(245, 245, 247, .96);
+  --glass-lite-overlay: rgba(245, 245, 247, .7);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --glass-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+}
+
+:root[color-scheme="dark"] {
+  --glass-bg: rgba(44, 44, 48, .40);
+  --glass-bg-strong: rgba(255, 255, 255, .14);
+  --glass-border: rgba(255, 255, 255, .14);
+  --glass-blur: blur(30px) saturate(160%);
+  --glass-overlay: rgba(0, 0, 0, .18);
+  --glass-shadow: 0 16px 50px rgba(0, 0, 0, .45);
+  --glass-dim: rgba(0, 0, 0, .35);
+  --glass-text: #fff;
+  --glass-text-muted: rgba(255, 255, 255, .7);
+  --glass-lite-bg: rgba(28, 28, 30, .96);
+  --glass-lite-overlay: rgba(0, 0, 0, .55);
+}
+/* T122: dark dialogs are a touch clearer on phones (Luis, live tuning). */
+@media (max-width: 767.98px) {
+  :root[color-scheme="dark"] { --glass-bg: rgba(44, 44, 48, .30); }
+}
+
+.glass {
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--glass-radius-lg);
+  color: var(--glass-text);
+  box-shadow: var(--glass-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, .6),
+    inset 1px 0 0 rgba(255, 255, 255, .35);
+}
+
+:root[color-scheme="dark"] .glass {
+  box-shadow: var(--glass-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, .25),
+    inset 1px 0 0 rgba(255, 255, 255, .12);
+}
+
+.glass-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: var(--glass-overlay);
+  -webkit-backdrop-filter: var(--glass-overlay-blur);
+  backdrop-filter: var(--glass-overlay-blur);
+}
+
+/* Nested surfaces never add a third backdrop-filter layer. */
+.glass-panel,
+.glass-close {
+  background-color: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.glass-panel {
+  border-radius: var(--glass-radius-md);
+}
+
+
+.glass-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font: 600 15px/1.2 var(--glass-font);
+  color: var(--glass-text);
+}
+
+.glass-close {
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  justify-content: center;
+  padding: 0;
+}
+
+html.glass-lite .glass,
+html.glass-lite .glass-overlay,
+html.glass-lite .glass-panel,
+html.glass-lite .glass-close {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html.glass-lite .glass {
+  background-color: var(--glass-lite-bg);
+}
+
+html.glass-lite .glass-overlay {
+  background-color: var(--glass-lite-overlay);
+}
+
+/* Keep the same fallback when filtering is unsupported, even without JS. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-overlay,
+  .glass-panel,
+  .glass-close {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .glass {
+    background-color: var(--glass-lite-bg);
+  }
+
+  .glass-overlay {
+    background-color: var(--glass-lite-overlay);
+  }
+}
+
+/* ADR-11: mobile menu */
+@media (max-width: 1199.98px) {
+  /* T88: a popover anchored over the hamburger, like the contact popover (T83/T86).
+     app.js sets --menu-pop-* from the hamburger's rect on open and resize. */
+  :root[color-scheme="dark"] .mxd-menu__contain {
+    box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-border), inset 0 1px 0 rgba(255,255,255,.25), inset 1px 0 0 rgba(255,255,255,.12);
+  }
+  /* Height follows the content; the list scrolls inside the panel when it cannot fit. */
+  /* T88: the promo tagline is dropped from the mobile popover. */
+  /* T91: the copyright line is dropped from the mobile popover too; the list keeps 24px below. */
+  /* No visible close X, like the contact popover: the open hamburger fades out and lets taps
+     reach the panel. It stays focusable, so keyboard and screen-reader users can still close. */
+  /* Only neutralize the paused desktop stagger; keep all original interior styles. */
+}
+
+:root {
+  --glass-popover-bg: var(--glass-bg);
+  --glass-popover-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-border), inset 0 1px 0 rgba(255,255,255,.6), inset 1px 0 0 rgba(255,255,255,.35);
+  --glass-popover-blur: var(--glass-blur);
+  --glass-popover-solid: var(--glass-lite-bg);
+}
+:root[color-scheme="dark"] {
+  --glass-popover-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-border), inset 0 1px 0 rgba(255,255,255,.25), inset 1px 0 0 rgba(255,255,255,.12);
+}
+
+/* ADR-11: mobile contact modal; the card contents retain their original styles. */
+@media (max-width: 767.98px) {
+  /* The panel supplies the horizontal spacing, leaving 270px for four icons. */
+  /* T85: keep four centered links per row and scale both glyph types by 20%. */
+}
+
+/* ADR-11 / T95: Client Care "Case type" dropdown panel at all sizes, same material as the menu
+   and contact popovers. Double class beats the page's inline \3c style>. */
+.mxd-select-glass__menu.liquid-glass {
+  padding: 12px;
+  background: var(--glass-popover-bg);
+  background-image: none;
+  -webkit-backdrop-filter: var(--glass-popover-blur);
+  backdrop-filter: var(--glass-popover-blur);
+  border: 0;
+  border-radius: 3.8rem;
+  box-shadow: var(--glass-popover-shadow);
+}
+.mxd-select-glass__menu.liquid-glass::before,
+.mxd-select-glass__menu.liquid-glass::after { display: none; }
+html.glass-lite .mxd-select-glass__menu.liquid-glass {
+  background: var(--glass-popover-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .mxd-select-glass__menu.liquid-glass { background: var(--glass-popover-solid); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .mxd-select-glass__menu.liquid-glass { background: var(--glass-popover-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* T101: mobile popover motion matches the main menu, without an option stagger. */
+@media (max-width: 767.98px) {
+  .mxd-select-glass__menu.liquid-glass {
+    opacity: 0;
+    transform: scale(.6);
+    transform-origin: 50% 0;
+    transition: transform .2s ease-in, opacity .2s ease-in;
+  }
+  .mxd-select-glass__menu.liquid-glass.is-open {
+    opacity: 1;
+    transform: scale(1);
+    transition: transform .32s cubic-bezier(.34,1.56,.64,1), opacity .32s cubic-bezier(.34,1.56,.64,1);
+  }
+  .mxd-select-glass__menu.liquid-glass li[role="option"] {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mxd-select-glass__menu.liquid-glass,
+    .mxd-select-glass__menu.liquid-glass.is-open {
+      transform: none;
+      transition: opacity .15s;
+    }
+  }
+}
+
+/* ADR-11: desktop menu (T97: tablet uses the popover above) */
+@media (min-width: 1200px) {
+  /* Flip owns the geometry and animation; the closing surface keeps the same material. */
+
+  :root[color-scheme="dark"] .mxd-menu__contain .hamburger__base,
+  :root[color-scheme="dark"] .mxd-nav__wrap.is-flip-closing .hamburger__base {
+    box-shadow: var(--glass-shadow),
+      inset 0 0 0 1px var(--glass-border),
+      inset 0 1px 0 rgba(255, 255, 255, .25),
+      inset 1px 0 0 rgba(255, 255, 255, .12);
+  }
+
+  /* Overlay opacity remains controlled by the existing GSAP timeline. */
+}
+
+/* T103: solid Subin blue for the light-theme marquee and Since 1954. */
+:root[color-scheme="light"] .justice-marquee-section .liquid-glass-text,
+:root[color-scheme="light"] .liquid-glass-text.liquid-glass-text--strong {
+  color: var(--accent);
+  -webkit-text-fill-color: var(--accent);
+  background: none;
+  -webkit-text-stroke: 0;
+  filter: none;
+}
+
+/* T114 / T123: progressive blur for the home video and an iOS-style awards card. */
+:root,
+:root[color-scheme="light"] {
+  --hero-veil: rgba(255,255,255,.35);
+  --awards-fill: rgba(255,255,255,.14);
+  --awards-edge: rgba(255,255,255,.55);
+}
+
+:root[color-scheme="dark"] {
+  --hero-veil: rgba(7,7,7,.35);
+  --awards-fill: rgba(255,255,255,.06);
+  --awards-edge: rgba(255,255,255,.22);
+}
+
+/* T116: progressive blur for attorney heroes and an awards-style name card. */

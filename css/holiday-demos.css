@@ -1,0 +1,132 @@
+/* Project content follows the template grid; demos remain outside animated wrappers. */
+.hp-page { color: var(--t-bright); overflow-x: clip; }
+.hp-page img { max-width: 100%; }
+.hp-page > .mxd-project__block { margin: 72px 0 0; }
+.hp-page .mxd-project__paragraph { margin-top: 28px; }
+.hp-live-cards { margin-top: 28px !important; }
+.hp-lessons-wrap { margin-top: 28px !important; }
+.hp-lessons-wrap .mxd-project__paragraph { margin-top: 0; }
+.hp-event-photos .mxd-project-cards__item { height: auto; margin-top: 0; }
+.hp-event-photos .mxd-project-cards__item + .mxd-project-cards__item { margin-top: 16px; }
+.hp-event-photos .mxd-project-cards__inner { height: 420px; }
+.hp-event-photos figcaption, .hp-note { color: var(--t-medium); font-size: 1.6rem; line-height: 1.5; }
+.hp-event-photos figcaption { margin-top: 1.2rem; }
+.hp-carousel { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.hp-c-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; opacity: 0; transition: opacity .9s ease; }
+.hp-c-frame.hp-c-active { opacity: 1; }
+.hp-tower { object-position: center top; }
+.hp-invitation { display: grid; gap: 24px; margin: 0; padding: 24px; }
+.hp-invitation__choices, .hp-invitation__preview { display: contents; }
+.hp-invitation .hp-moments { order: 1; }
+.hp-invitation .hp-demo { order: 2; }
+.hp-invitation .hp-moment-caption { order: 3; }
+.hp-invitation .hp-invitation__note { order: 4; }
+.hp-moments { display: flex; gap: .8rem; overflow-x: auto; padding: .5rem .3rem 1rem; }
+.hp-moments button, .hp-demo button, .hp-demo__fallback {
+  min-height: 44px; border: 1px solid var(--st-medium); border-radius: 999px;
+  padding: .8rem 1.6rem; background: var(--base); color: var(--t-bright);
+  font: inherit; cursor: pointer; transition: background-color .2s, color .2s, border-color .2s;
+}
+.hp-moments button { flex: 0 0 auto; text-align: left; }
+.hp-moment__name { font-weight: 600; white-space: nowrap; }
+.hp-moment__description { display: none; }
+.hp-moment-caption { margin: 1.8rem auto 0; max-width: 38rem; color: var(--t-medium); text-align: center; }
+.hp-invitation__note { margin-top: 1.8rem; }
+.hp-moments button:hover, .hp-demo button:hover, .hp-demo__fallback:hover { border-color: var(--t-bright); background: var(--base-opp); color: var(--base); }
+.hp-moments button[aria-pressed="true"], .hp-demo button:active { border-color: var(--base-opp); background: var(--base-opp); color: var(--base); }
+.hp-moments button:focus-visible, .hp-demo button:focus-visible, .hp-demo a:focus-visible { outline: 3px solid var(--t-bright); outline-offset: 3px; }
+.hp-try { padding: 1.8rem 2rem; border-left: 4px solid var(--t-bright); background: var(--base-tint); border-radius: 0 var(--_radius-m) var(--_radius-m) 0; }
+.hp-try strong { font-weight: 700; }
+.hp-results, .hp-lessons, .hp-tech { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.hp-results { margin-top: 28px; }
+.hp-card { padding: clamp(2.4rem, 3vw, 4rem); }
+.hp-card strong { display: block; margin-bottom: 1.2rem; color: var(--t-bright); font: normal 600 3.2rem/1.15 var(--_font-accent); white-space: nowrap; }
+.hp-card h3 { margin-bottom: 1.2rem; font-size: 2.4rem; }
+.hp-card p { line-height: 1.5; }
+.hp-results__note { margin-top: 1.5rem; }
+.hp-tech { gap: 24px; }
+.hp-tech__full { grid-column: 1 / -1; }
+.hp-demo { width: 100%; min-width: 0; margin: 0 auto; }
+.hp-demo--phone { max-width: 300px; }
+.hp-demo--invitation { max-width: 332px; margin: 0 auto; }
+.hp-demo__dialog { display: block; position: relative; inset: auto; width: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--t-bright); overflow: visible; }
+.hp-demo__frame { position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: var(--base-opp); border: 1px solid var(--st-medium); border-radius: var(--_radius-m); }
+.hp-demo--phone .hp-demo__frame { aspect-ratio: 600 / 1298; border: 10px solid #202020; border-radius: 44px; box-shadow: 0 14px 40px rgba(0, 0, 0, .2); }
+.hp-demo--screen .hp-demo__frame { aspect-ratio: 16 / 9; }
+.hp-demo__frame img, .hp-demo__frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+.hp-demo__frame img { object-fit: cover; }
+.hp-demo__frame iframe { position: absolute; inset: 0; background: var(--base); }
+.hp-demo__rest { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding: 2rem; background: linear-gradient(to top, rgba(0,0,0,.72), transparent 42%); }
+.hp-demo__badge { display: block; max-width: 100%; margin: 1.2rem auto 0; color: var(--t-medium); font-size: 1.6rem; line-height: 1.5; text-align: center; }
+.hp-demo button.hp-demo__start { min-height: 48px; gap: .8rem; padding: 0 2.2rem; border: 2px solid #fff; border-radius: 999px; background: #fff; color: #161616; font: normal var(--fw-medium) 1.8rem/1.2 var(--_font-accent); }
+.hp-demo button.hp-demo__start:hover { background: #eee; color: #161616; border-color: #eee; }
+.hp-demo button.hp-demo__start i { font-size: 2rem; }
+.hp-demo__loading { position: absolute; z-index: 1; inset: 0; display: grid; place-items: center; background: var(--base); color: var(--t-bright); }
+.hp-demo__controls, .hp-demo__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .8rem; padding: 1.2rem 0; }
+.hp-demo__bar { display: none; }
+.hp-demo [hidden] { display: none !important; }
+.hp-demo__dialog:modal { display: flex; flex-direction: column; position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; box-sizing: border-box; overflow: hidden; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background: var(--base); }
+.hp-demo__dialog:modal::backdrop { background: var(--base); }
+.hp-demo__dialog:modal .hp-demo__bar { display: flex; flex: 0 0 auto; flex-wrap: nowrap; min-height: 56px; gap: .5rem; padding: .5rem 1rem; }
+.hp-demo__dialog:modal .hp-demo__bar strong { flex: 1 1 auto; min-width: 0; font-size: 1.5rem; line-height: 1.2; }
+.hp-demo__dialog:modal .hp-demo__bar button { flex: 0 0 auto; padding: .6rem 1rem; font-size: 1.4rem; }
+.hp-demo__dialog:modal .hp-demo__frame { flex: 1 1 auto; min-height: 0; height: auto; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; }
+.hp-demo__dialog:modal .hp-demo__controls, .hp-demo__dialog:modal .hp-demo__badge { display: none; }
+.hp-screen-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+.hp-showcase { display: flex; flex-direction: column; gap: 24px; min-width: 0; padding: 24px; }
+.hp-showcase__text { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.hp-showcase > .hp-demo, .hp-showcase > .hp-fixed-phone { margin-top: auto; }
+.hp-flow { font-weight: 600; }
+.hp-fixed-phone { width: 100%; max-width: 300px; margin: 0 auto; }
+.hp-fixed-phone__frame { width: 100%; aspect-ratio: 600 / 1298; overflow: hidden; border: 10px solid #202020; border-radius: 44px; box-shadow: 0 14px 40px rgba(0, 0, 0, .2); }
+.hp-fixed-phone__frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hp-pair__phones img { display: block; width: 100%; height: auto; border: 10px solid #202020; border-radius: 44px; box-shadow: 0 14px 40px rgba(0, 0, 0, .2); }
+.hp-fixed-phone figcaption, .hp-pair figcaption { margin-top: 1.2rem; text-align: center; }
+.hp-pair { min-width: 0; }
+.hp-pair__phones { display: flex; gap: 16px; align-items: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; }
+.hp-pair__phones img { flex: 0 0 74%; max-width: 300px; scroll-snap-align: start; }
+.hp-demo--screen .hp-demo__frame { border: 8px solid #202020; border-radius: 12px; }
+.hp-tv { min-width: 0; }
+.hp-tv .hp-demo__frame::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+.hp-tv .hp-demo__dialog:not(:modal) .hp-demo__frame { overflow: hidden; }
+@media (min-width: 768px) {
+  .hp-page > .mxd-project__block { margin-top: 88px; }
+  .hp-page .mxd-project__paragraph { margin-top: 40px; }
+  .hp-live-cards, .hp-results { margin-top: 40px !important; }
+  .hp-lessons-wrap { margin-top: 40px !important; }
+  .hp-invitation, .hp-showcase { padding: 40px; }
+  .hp-screen-grid { gap: 24px; margin-top: 24px; }
+  .hp-results, .hp-lessons, .hp-tech { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+}
+@media (min-width: 900px) {
+  .hp-screen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hp-showcase--split, .hp-showcase--television { grid-column: 1 / -1; }
+}
+@media (min-width: 1200px) {
+  .hp-page > .mxd-project__block { margin-top: 120px; }
+  .hp-event-photos .mxd-project-cards__item + .mxd-project-cards__item { margin-top: 0; }
+  .hp-page > .hp-event-photos + .hp-section { margin-top: 84px; }
+  .hp-page .mxd-project__paragraph { margin-top: 0; }
+  .hp-invitation { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+  .hp-invitation__choices, .hp-invitation__preview { display: block; min-width: 0; }
+  .hp-invitation__choices h3 { margin-bottom: 24px; }
+  .hp-moments { flex-direction: column; overflow: visible; }
+  .hp-moments button { display: flex; flex-direction: column; gap: .4rem; width: 100%; padding: 1.4rem 2rem; }
+  .hp-moment__description { display: block; font-size: 1.5rem; line-height: 1.4; }
+  .hp-moment-caption { display: none; }
+  .hp-showcase--split, .hp-showcase--television { display: grid; align-items: center; }
+  .hp-showcase--split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hp-showcase--television { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .hp-pair__phones { overflow: visible; }
+  .hp-pair__phones img { flex: 1 1 0; min-width: 0; width: 0; }
+  .hp-pair__phones img + img { margin-top: 48px; }
+  .hp-results, .hp-lessons { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hp-results .hp-card strong { font-size: clamp(2.2rem, 2vw, 3.4rem); }
+  .hp-card strong { font-size: clamp(2rem, 1.5vw, 2.4rem); }
+}
+@media (min-width: 1600px) {
+  .hp-event-photos .mxd-project-cards__inner { height: 600px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hp-demo *, .hp-moments *, .hp-c-frame { transition: none !important; animation: none !important; }
+}

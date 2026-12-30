@@ -1,0 +1,1196 @@
+/* ==========================================================================
+   Liquid Glass
+   ==========================================================================
+   A reusable recreation of Apple's iOS 26 / macOS Tahoe "Liquid Glass" material,
+   as opposed to flat glassmorphism (backdrop-filter: blur() + rgba background).
+   Loaded after custom.css so it wins on the selectors it shares with it.
+
+   What each of the 8 traits from the brief maps to, in CSS terms:
+     1. Fill + sheen + edge + shadows -> blur removed for performance (T55)
+     2. Refraction / lensing          -> SVG refraction removed for performance
+                                          (T53); backdrop blur removed in T55.
+     3. Specular edge highlight       -> layered box-shadow (works everywhere,
+                                          incl. ::before/::after) + an optional
+                                          gradient-ring ::after on real elements
+     4. Adaptive light/dark tint      -> --lg-tint-* driven by the site's
+                                          existing [color-scheme] attribute
+     5. Corner radius                 -> left as-is per component (main.css) -
+                                          not overridden here, by request
+     6. Depth (outer shadow + inner glow) -> combined in the same box-shadow stack
+     7. Spring hover/active response,
+        cursor-following highlight    -> --lg-spring cubic-bezier + --lg-mx/--lg-my
+                                          custom properties (set by js/liquid-glass.js)
+     8. Graceful degradation          -> @supports fallbacks throughout, and the
+                                          box-shadow/tint alone already reads as
+                                          "glass" with zero JS/filter support
+   ========================================================================== */
+
+:root {
+  --lg-blur: 20px;
+  --lg-saturate: 180%;
+  --lg-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Light backdrop behind the glass -> same alpha values as dark mode below (per request: the
+   glass should be equally translucent in both themes), just recolored for a light backdrop -
+   white where dark mode uses white/dark-gray, the site's navy brand tone where dark mode
+   uses black, since a literal black shadow/tint would read as dirty on a white surface. */
+:root[color-scheme="light"] {
+  --lg-panel-fill: rgba(242, 242, 247, 0.9); /* iOS systemGray6 light #F2F2F7 (T59) */
+  --lg-glass-fill: rgba(255, 255, 255, 0.22);
+  --lg-glass-sheen: linear-gradient(135deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.08) 38%,
+    rgba(255, 255, 255, 0) 60%,
+    rgba(255, 255, 255, 0.18) 100%);
+  --lg-glass-edge: rgba(255, 255, 255, 0.7);
+  --lg-tint: rgba(255, 255, 255, 0.40);
+  --lg-tint-strong: rgba(255, 255, 255, 0.80);
+  --lg-specular-top: rgba(255, 255, 255, 0.45);
+  --lg-specular-bottom: rgba(16, 52, 100, 0.02);
+  --lg-inner-top: rgba(255, 255, 255, 0.16);
+  --lg-inner-bottom: rgba(16, 52, 100, 0.40);
+  --lg-ambient: rgba(16, 52, 100, 0.45);
+  --lg-fallback-bg: rgba(255, 255, 255, 0.86);
+}
+
+/* Dark backdrop behind the glass -> lighter, brighter tint (matches trait 4) */
+:root[color-scheme="dark"] {
+  --lg-panel-fill: rgba(28, 28, 30, 0.9); /* iOS systemGray6 dark #1C1C1E (T59) */
+  --lg-glass-fill: rgba(32, 32, 34, 0.25);
+  --lg-glass-sheen: linear-gradient(135deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.03) 38%,
+    rgba(255, 255, 255, 0) 60%,
+    rgba(255, 255, 255, 0.08) 100%);
+  --lg-glass-edge: rgba(255, 255, 255, 0.22);
+  --lg-tint: rgba(32, 32, 34, 0.40);
+  --lg-tint-strong: rgba(24, 24, 26, 0.80);
+  --lg-specular-top: rgba(255, 255, 255, 0.45);
+  --lg-specular-bottom: rgba(255, 255, 255, 0.02);
+  --lg-inner-top: rgba(255, 255, 255, 0.16);
+  --lg-inner-bottom: rgba(0, 0, 0, 0.40);
+  --lg-ambient: rgba(0, 0, 0, 0.45);
+  --lg-fallback-bg: rgba(24, 24, 26, 0.86);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --lg-spring: ease;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Base material - adaptive fill, diagonal sheen, lit edge, layered depth shadow.
+   This alone (no JS, no SVG filter, no Paint Worklet) already reads as glass,
+   which is the fallback tier for browsers that support none of the enhancements.
+   -------------------------------------------------------------------------- */
+/* position: relative only where the element isn't already positioned.
+   Two kinds of exception here, both already "positioned" per main.css:
+   - .mxd-hero-05-videoblock__descr (doubled up as .mxd-attorney-hero__descr
+     in custom.css) relies on position: absolute to pin itself to the bottom
+     of its parallax photo - forcing `relative` here would win the cascade
+     (this file loads after custom.css) and silently break that anchor.
+   - The five ::before selectors (marquee/partners/tech-stack-v1&v2/team
+     career) are each main.css's "glass background fill" pseudo-element:
+     position: absolute; inset 0; z-index: -1, sized to cover its real parent
+     while staying out of flow. Forcing `relative` on THEM turned each one
+     from an invisible absolute backdrop into a real in-flow block - and
+     since their parent is `display: flex`, that block became an actual
+     (empty, blank) flex item sitting before the logo/text, squeezing both
+     into the remaining space. That's what showed up as a blank pill floating
+     next to the Education/Admissions/Partners/Team cards.
+   `absolute` already counts as "positioned" for the ::after/::before
+   pseudo-elements below, so none of these six need this rule at all. */
+.liquid-glass,
+.mxd-hero-05__worksblock,
+.footer-blocks__card,
+.mxd-hero-06__mark,
+.hero-09-objects__item,
+.mxd-article__block.block-table-of-contents,
+.mxd-article-author,
+.mxd-demo-list__item,
+.mxd-demo-cards__item,
+.demo-swiper-slide__image,
+.mxd-pinned__img-wrap,
+.mxd-pinned__img-mobile,
+.marquee__component,
+.mxd-tech-stack-cards__inner-v3,
+.mxd-pricing-table__inner,
+.bg-base-tint,
+.mxd-color-switcher,
+.btn-mobile-icon,
+.btn-outline {
+  position: relative;
+}
+/* .btn-to-top is deliberately NOT in the list above: main.css already gives
+   it position: fixed (to pin it to the viewport corner) plus its own right/
+   bottom offsets. "fixed" already counts as positioned for the ::after ring
+   below, same as the absolute-positioned exceptions noted above - forcing
+   position: relative here (equal specificity, this file loads later, so it
+   would win) downgraded it from a fixed, viewport-pinned button to an
+   in-flow relatively-positioned one, which is why it was rendering off-
+   screen near the bottom of the page instead of floating over the content. */
+.liquid-glass,
+.mxd-hero-05__worksblock,
+.footer-blocks__card,
+.mxd-hero-06__mark,
+.hero-09-objects__item,
+.mxd-article__block.block-table-of-contents,
+.mxd-article-author,
+.mxd-demo-list__item,
+.mxd-demo-cards__item,
+.demo-swiper-slide__image,
+.mxd-pinned__img-wrap,
+.mxd-pinned__img-mobile,
+.marquee__item.item-partners::before,
+.marquee__component,
+.mxd-partners-cards__inner::before,
+.mxd-tech-stack-cards__inner::before,
+.mxd-tech-stack-cards__inner-v2::before,
+.mxd-tech-stack-cards__inner-v3,
+.mxd-pricing-table__inner,
+.mxd-team-cards__career::before,
+.mxd-hero-05-videoblock__descr,
+.hamburger__base,
+.bg-base-tint,
+.btn-to-top,
+.mxd-color-switcher,
+.btn-mobile-icon,
+.btn-outline,
+.tag-outline,
+.tag-outline-medium,
+.tag-outline-opposite,
+.tag-outline-permanent {
+  background-color: var(--lg-glass-fill);
+  background-image: var(--lg-glass-sheen);
+  -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+  border: 1px solid var(--lg-glass-edge);
+  box-shadow:
+    0 1px 0 var(--lg-inner-top) inset,
+    0 -14px 22px -16px var(--lg-inner-bottom) inset,
+    0 18px 46px -14px var(--lg-ambient);
+  transition:
+    box-shadow 0.5s var(--lg-spring),
+    background-color 0.5s var(--lg-spring);
+  transition:
+    box-shadow 0.5s var(--lg-spring),
+    background-color 0.5s var(--lg-spring);
+}
+
+/* Match main.css variant specificity so their old borders use the shared glass edge. */
+.btn-outline.opposite,
+.btn-outline.permanent {
+  border-color: var(--lg-glass-edge);
+}
+
+/* Buttons/tags: only the transparent, bordered variants (.btn-outline and the
+   .tag-outline* family) are given the glass treatment here - they already
+   read as "a border around empty space", which is exactly what glass fills.
+   The solid brand-color fills (.btn-accent/.btn-additional/.btn-opposite/
+   .btn-base/.btn-permanent and their .tag- equivalents) are left alone on
+   purpose: layering a translucent tint over them would just mute the brand
+   color, working against the whole point of a solid CTA. .btn-outline is
+   also the template's dominant button style (used on almost every CTA
+   across the site), so this covers the vast majority of buttons/tags without
+   touching the highlighted ones. */
+
+/* .mxd-hero-05-videoblock__descr is shared by two different cards: the
+   homepage hero (Eric's photo + the awards row) and the attorney-bio page's
+   name/role card (custom.css adds .mxd-attorney-hero__descr on top there,
+   which floats over a different photo per attorney). Both now use the same
+   shared recipe (base rule above: --lg-glass-fill, standard shadow) so the glass
+   opacity reads identically everywhere in the site, per request - there used
+   to be a firmer, non-adaptive tint/shadow here scoped to the attorney-bio
+   variant (tuned so the card stayed legible over an unpredictably bright
+   photo), but that made this one card visibly more opaque than every other
+   glass panel. If a future attorney photo turns out too bright for the
+   shared --lg-glass-fill to read against, fix it on that photo (an overlay/darken)
+   rather than reintroducing a page-specific opacity here. */
+
+/* The full-screen nav menu's "panel" isn't .mxd-menu__base (that one carries
+   the page-colored veil) - it's .hamburger__base, the small circle behind the
+   hamburger icon, which app.js Flip-animates from that button into
+   .mxd-menu__contain to become the whole menu surface. main.css originally
+   made this panel (and its text: --t-opp-bright etc., see the override
+   below) deliberately invert against the page - dark menu on the light
+   theme, light menu on the dark theme. Per request the menu now matches the
+   theme like every other glass surface instead: .hamburger__base is in the
+   shared selector list above, so it already gets the normal (matching)
+   sheen and specular/inner/ambient tokens for the current scheme. The
+   veil behind the panel keeps the shared --lg-glass-fill legible.
+   No SVG refraction on purpose - it's the one glass
+   surface that can span the full viewport, and that's too much backdrop
+   for a per-pixel filter. */
+
+/* Un-invert the menu's text/icon colors to match the background above: every
+   "opposite" text/font-weight custom property (main.css) that
+   .hamburger__line, .main-menu__link, .submenu__item a, .mxd-menu__caption,
+   .mxd-menu__data and .menu-promo__caption read from is redefined here,
+   scoped to the menu's wrapper, to equal its non-opposite counterpart - so
+   every one of those rules keeps working unmodified, it just resolves to
+   the matching color now. */
+.mxd-nav__wrap {
+  --t-opp-bright: var(--t-bright);
+  --t-opp-medium: var(--t-medium);
+  --t-opp-muted: var(--t-muted);
+  --fw-regular-opp: var(--fw-regular);
+  --fw-medium-opp: var(--fw-medium);
+}
+
+/* Corner radius is intentionally left untouched here - every selector above
+   keeps whatever border-radius it already had from main.css (circle for the
+   two floating buttons, each card's own radius otherwise). The ::after
+   specular ring below uses border-radius: inherit, so it automatically
+   follows whatever that turns out to be. */
+
+/* T53/T55: SVG refraction and backdrop blur were removed for performance. */
+
+/* --------------------------------------------------------------------------
+   Specular edge ring (trait 3, enhanced) - a 1px gradient border, bright at
+   the top, faint at the bottom, cut out with a mask so only the ring shows.
+   Real elements only: ::before/::after targets above (marquee/partners/tech-
+   stack/team pseudo-fills) can't host their own ::after, and rely on the
+   box-shadow inset highlight from the base rule instead - still a real
+   specular edge, just without the gradient ring layered on top.
+   -------------------------------------------------------------------------- */
+.liquid-glass::after,
+.mxd-hero-05__worksblock::after,
+.footer-blocks__card::after,
+.mxd-hero-06__mark::after,
+.hero-09-objects__item::after,
+.mxd-article__block.block-table-of-contents::after,
+.mxd-article-author::after,
+.mxd-demo-list__item::after,
+.mxd-demo-cards__item::after,
+.demo-swiper-slide__image::after,
+.mxd-pinned__img-wrap::after,
+.mxd-pinned__img-mobile::after,
+.mxd-tech-stack-cards__inner-v3::after,
+.mxd-pricing-table__inner::after,
+.mxd-hero-05-videoblock__descr::after,
+.hamburger__base::after,
+.bg-base-tint::after,
+.btn-to-top::after,
+.mxd-color-switcher::after,
+.btn-mobile-icon::after,
+.btn-outline::after,
+.tag-outline::after,
+.tag-outline-medium::after,
+.tag-outline-opposite::after,
+.tag-outline-permanent::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(180deg, var(--lg-specular-top) 0%, transparent 40%, transparent 65%, var(--lg-specular-bottom) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Interactive response (trait 7) - spring hover/active + a cursor-following
+   specular highlight. Applied to the panels people actually click/hover
+   (demo/pricing/article cards, floating nav buttons); left off passive
+   background fills (partners/tech-stack tiles, marquee, pinned imagery).
+   -------------------------------------------------------------------------- */
+.liquid-glass--interactive,
+.mxd-demo-list__item,
+.mxd-demo-cards__item,
+.mxd-article-author,
+.mxd-pricing-table__inner,
+.btn-outline,
+.tag-outline,
+.tag-outline-medium,
+.tag-outline-opposite,
+.tag-outline-permanent {
+  --lg-mx: 50%;
+  --lg-my: 0%;
+  transition:
+    -webkit-transform 0.5s var(--lg-spring), box-shadow 0.5s var(--lg-spring), background-color 0.5s var(--lg-spring);
+  transition:
+    transform 0.5s var(--lg-spring), box-shadow 0.5s var(--lg-spring), background-color 0.5s var(--lg-spring);
+}
+.no-touch .liquid-glass--interactive:hover,
+.no-touch .mxd-demo-list__item:hover,
+.no-touch .mxd-demo-cards__item:hover,
+.no-touch .mxd-article-author:hover,
+.no-touch .mxd-pricing-table__inner:hover {
+  -webkit-transform: translateY(-3px) scale(1.012);
+          transform: translateY(-3px) scale(1.012);
+  will-change: transform;
+}
+/* T93: buttons and tags grow in place on hover instead of lifting, like the floating icons.
+   T94: the theme switch and the hamburger join them; the switch drops the template's
+   solid ::before fill and shrinking icon so it matches the other header buttons. */
+.no-touch .mxd-color-switcher:hover::before {
+  background-color: transparent;
+  -webkit-transform: translateX(-50%) translateY(-50%) scale(1);
+          transform: translateX(-50%) translateY(-50%) scale(1);
+}
+.no-touch .mxd-color-switcher:hover i {
+  -webkit-transform: none;
+          transform: none;
+}
+.mxd-color-switcher,
+.btn-default {
+  transition:
+    -webkit-transform 0.5s var(--lg-spring), box-shadow 0.5s var(--lg-spring), background-color 0.5s var(--lg-spring);
+  transition:
+    transform 0.5s var(--lg-spring), box-shadow 0.5s var(--lg-spring), background-color 0.5s var(--lg-spring);
+}
+.no-touch .mxd-color-switcher:hover,
+.no-touch .mxd-nav__hamburger:not(.nav-open):hover,
+.no-touch .btn-default:hover,
+.no-touch .btn-outline:hover,
+.no-touch .tag-outline:hover,
+.no-touch .tag-outline-medium:hover,
+.no-touch .tag-outline-opposite:hover,
+.no-touch .tag-outline-permanent:hover {
+  -webkit-transform: scale(1.04);
+          transform: scale(1.04);
+  will-change: transform;
+}
+.liquid-glass--interactive:active,
+.mxd-demo-list__item:active,
+.mxd-demo-cards__item:active,
+.btn-outline:active,
+.tag-outline:active,
+.tag-outline-medium:active,
+.tag-outline-opposite:active,
+.tag-outline-permanent:active {
+  -webkit-transform: scale(0.985);
+          transform: scale(0.985);
+  transition-duration: 0.2s;
+}
+
+.liquid-glass--interactive::before,
+.mxd-demo-list__item::before,
+.mxd-demo-cards__item::before,
+.mxd-article-author::before,
+.mxd-pricing-table__inner::before,
+.btn-outline::before,
+.tag-outline::before,
+.tag-outline-medium::before,
+.tag-outline-opposite::before,
+.tag-outline-permanent::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--lg-mx) var(--lg-my), var(--lg-specular-top), transparent 45%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+.no-touch .liquid-glass--interactive:hover::before,
+.no-touch .mxd-demo-list__item:hover::before,
+.no-touch .mxd-demo-cards__item:hover::before,
+.no-touch .mxd-article-author:hover::before,
+.no-touch .mxd-pricing-table__inner:hover::before,
+.no-touch .btn-outline:hover::before,
+.no-touch .tag-outline:hover::before,
+.no-touch .tag-outline-medium:hover::before,
+.no-touch .tag-outline-opposite:hover::before,
+.no-touch .tag-outline-permanent:hover::before {
+  opacity: 0.55;
+}
+
+/* The two floating nav controls keep their existing scale(1.04) hover from
+   main.css (untouched) - this only adds the spring easing and cursor glow. */
+.btn-to-top,
+.mxd-color-switcher,
+.btn-mobile-icon {
+  --lg-mx: 50%;
+  --lg-my: 50%;
+}
+.no-touch .btn-to-top:hover,
+.no-touch .mxd-color-switcher:hover,
+.no-touch .btn-mobile-icon:hover {
+  transition-timing-function: var(--lg-spring);
+}
+
+/* --------------------------------------------------------------------------
+   Glass text - translucent glyphs without a panel or backdrop filtering.
+   Keep typography and marquee transforms owned by the existing styles.
+   -------------------------------------------------------------------------- */
+@supports (background-clip: text) {
+  .liquid-glass-text,
+  .marquee.muted-extra .liquid-glass-text {
+    color: transparent;
+    --lgt-base: linear-gradient(180deg,
+      var(--lg-specular-top) 0%,
+      var(--lg-specular-top) 20%,
+      var(--lg-specular-bottom) 48%,
+      var(--lg-tint) 72%,
+      var(--lg-tint-strong) 100%);
+    background-image: var(--lgt-base);
+    /* Repeat the glass highlight on each visual line when the hero wraps. */
+    background-size: 100% 1lh;
+    background-repeat: repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-stroke: 1px var(--lg-specular-top);
+    filter: drop-shadow(0 2px 3px var(--lg-ambient));
+  }
+
+  /* A luminous translucent fill keeps dark-theme glass from looking hollow. */
+  :root[color-scheme="dark"] .liquid-glass-text {
+    --lgt-base: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.55) 0%,
+      rgba(255, 255, 255, 0.28) 22%,
+      rgba(255, 255, 255, 0.14) 55%,
+      rgba(255, 255, 255, 0.22) 100%);
+    background-image: var(--lgt-base);
+    -webkit-text-stroke-color: var(--lg-specular-top);
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+  }
+
+  /* Headings need a stronger fill than the decorative marquee to stay clearly readable. */
+  :root[color-scheme="dark"] .hero-05-title .liquid-glass-text,
+  :root[color-scheme="dark"] .liquid-glass-text--strong {
+    --lgt-base: linear-gradient(180deg,
+      rgba(255, 255, 255, 1) 0%,
+      rgba(255, 255, 255, .85) 25%,
+      rgba(214, 226, 244, .5) 60%,
+      rgba(255, 255, 255, .8) 100%);
+    background-image: var(--lgt-base);
+    -webkit-text-stroke-color: rgba(255, 255, 255, .6);
+    filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .22)) drop-shadow(0 6px 14px rgba(0, 0, 0, .55));
+  }
+
+  /* Preserve the navy glass fill for the highlighted words in the section heading. */
+  :root[color-scheme="light"] .liquid-glass-text.liquid-glass-text--strong {
+    --lgt-base: linear-gradient(180deg,
+      rgba(255, 255, 255, .95) 0%,
+      rgba(255, 255, 255, .6) 28%,
+      rgba(16, 52, 100, .55) 58%,
+      rgba(16, 52, 100, .92) 100%);
+    -webkit-text-stroke-color: rgba(16, 52, 100, .55);
+    filter: drop-shadow(0 -1px 0 rgba(255, 255, 255, .9)) drop-shadow(0 2px 3px rgba(16, 52, 100, .35));
+  }
+
+  /* Navy edges and lower shading keep glass readable on a light page. */
+  :root[color-scheme="light"] .liquid-glass-text {
+    --lgt-base: linear-gradient(180deg,
+      var(--lg-specular-top) 0%,
+      var(--lg-specular-top) 20%,
+      var(--lg-tint) 38%,
+      var(--lg-inner-bottom) 72%,
+      var(--lg-ambient) 100%);
+    background-image: var(--lgt-base);
+    -webkit-text-stroke-color: var(--lg-inner-bottom);
+  }
+}
+
+
+/* Dark glass keeps the light-theme hero readable while preserving its cursor highlight. */
+@supports (background-clip: text) {
+  :root[color-scheme="light"] .hero-05-title .liquid-glass-text {
+    --lgt-base: linear-gradient(180deg,
+      rgba(70, 70, 70, 1) 0%,
+      #111 35%,
+      #000 100%);
+    -webkit-text-stroke-color: rgba(0, 0, 0, .6);
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .18));
+  }
+}
+
+/* Without text clipping, preserve the existing text color and no panel. */
+@supports not (background-clip: text) {
+  .liquid-glass-text {
+    background: none;
+  }
+}
+
+/* Keep the cursor highlight, but hold the contact modal card still on hover. */
+.mxd-contact-modal .mxd-demo-cards__item:hover {
+  -webkit-transform: none;
+          transform: none;
+  will-change: auto;
+}
+
+/* Hero-only light layers stay clipped to the glyphs and never affect layout. */
+@property --lgt-glow {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@supports (background-clip: text) {
+  :root[color-scheme] .hero-05-title .liquid-glass-text--luminous {
+    background-image:
+      radial-gradient(circle 16rem at var(--lg-mx, 50%) var(--lg-my, 50%),
+        rgba(255, 255, 255, calc(.85 * var(--lgt-glow))) 0%, transparent 60%),
+      var(--lgt-base);
+    background-size: 100% 100%, 100% 1lh;
+    background-repeat: no-repeat, repeat;
+    background-position: 0 0, 0 0;
+    transition: --lgt-glow .45s var(--lg-spring), filter .45s var(--lg-spring);
+  }
+
+  .liquid-glass-text--luminous {
+    --lgt-glow: 0;
+  }
+
+  .no-touch .liquid-glass-text--luminous:hover {
+    --lgt-glow: 1;
+  }
+
+  :root[color-scheme="light"].no-touch .hero-05-title .liquid-glass-text--luminous:hover {
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .18)) drop-shadow(0 0 16px rgba(0, 0, 0, .22));
+  }
+
+  :root[color-scheme="dark"].no-touch .hero-05-title .liquid-glass-text--luminous:hover {
+    filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .22)) drop-shadow(0 6px 14px rgba(0, 0, 0, .55)) drop-shadow(0 0 18px rgba(255, 255, 255, .28));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root[color-scheme] .hero-05-title .liquid-glass-text--luminous {
+      transition: none;
+    }
+  }
+}
+
+/* T55: one glass recipe everywhere, no backdrop-filter anywhere (cheapest on any GPU).
+   T56: the menu panel shares the same recipe without a veil behind it. */
+/* Match the desktop variant's specificity in main.css so it shares fill and edge. */
+.btn-rotating-blur-outline,
+.btn-rotating-blur-outline.permanent-desktop {
+  background-color: var(--lg-glass-fill);
+  background-image: var(--lg-glass-sheen);
+  border-color: var(--lg-glass-edge);
+  -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+}
+
+/* T58: the expanded menu and mobile contact modal share a 90% theme tint
+   so their content reads over the page, retaining sheen and edge (no blur, no veil). */
+@media (max-width: 1199.98px) {
+  :root[color-scheme="dark"] .mxd-menu__contain .hamburger__base { background-color: var(--lg-panel-fill); }
+  :root[color-scheme="light"] .mxd-menu__contain .hamburger__base { background-color: var(--lg-panel-fill); }
+}
+
+
+/* ==========================================================================
+   Liquid Glass dialogs (ADR-11)
+   Opt-in surfaces for T61/T62; existing components keep their current recipe.
+   ========================================================================== */
+:root,
+:root[color-scheme="light"] {
+  --glass-bg: rgba(255, 255, 255, .33);
+  --glass-bg-strong: rgba(255, 255, 255, .32);
+  --glass-border: rgba(255, 255, 255, .75);
+  --glass-blur: blur(30px) saturate(200%);
+  --glass-overlay-blur: blur(24px) saturate(160%);
+  --glass-overlay: rgba(255, 255, 255, .12);
+  --glass-shadow: 0 12px 40px rgba(0, 0, 0, .10);
+  --glass-dim: rgba(0, 0, 0, .04);
+  --glass-radius-lg: 40px;
+  --glass-radius-md: 24px;
+  --glass-text: #161616;
+  --glass-text-muted: rgba(22, 22, 22, .62);
+  --glass-lite-bg: rgba(245, 245, 247, .96);
+  --glass-lite-overlay: rgba(245, 245, 247, .7);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --glass-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+}
+
+:root[color-scheme="dark"] {
+  --glass-bg: rgba(44, 44, 48, .40);
+  --glass-bg-strong: rgba(255, 255, 255, .14);
+  --glass-border: rgba(255, 255, 255, .14);
+  --glass-blur: blur(30px) saturate(160%);
+  --glass-overlay: rgba(0, 0, 0, .18);
+  --glass-shadow: 0 16px 50px rgba(0, 0, 0, .45);
+  --glass-dim: rgba(0, 0, 0, .35);
+  --glass-text: #fff;
+  --glass-text-muted: rgba(255, 255, 255, .7);
+  --glass-lite-bg: rgba(28, 28, 30, .96);
+  --glass-lite-overlay: rgba(0, 0, 0, .55);
+}
+/* T122: dark dialogs are a touch clearer on phones (Luis, live tuning). */
+@media (max-width: 767.98px) {
+  :root[color-scheme="dark"] { --glass-bg: rgba(44, 44, 48, .30); }
+}
+
+.glass {
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--glass-radius-lg);
+  color: var(--glass-text);
+  box-shadow: var(--glass-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, .6),
+    inset 1px 0 0 rgba(255, 255, 255, .35);
+}
+
+:root[color-scheme="dark"] .glass {
+  box-shadow: var(--glass-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, .25),
+    inset 1px 0 0 rgba(255, 255, 255, .12);
+}
+
+.glass-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: var(--glass-overlay);
+  -webkit-backdrop-filter: var(--glass-overlay-blur);
+  backdrop-filter: var(--glass-overlay-blur);
+}
+
+/* Nested surfaces never add a third backdrop-filter layer. */
+.glass-panel,
+.glass-pill,
+.glass-close {
+  background-color: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.glass-panel {
+  border-radius: var(--glass-radius-md);
+}
+
+.glass-pill,
+.glass-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font: 600 15px/1.2 var(--glass-font);
+  color: var(--glass-text);
+}
+
+.glass-close {
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  justify-content: center;
+  padding: 0;
+}
+
+.glass-anim {
+  opacity: 0;
+  transform: scale(.9);
+  transition: transform .4s var(--spring), opacity .3s ease;
+}
+
+.glass-anim.is-open {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.glass-anim.is-animating {
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-anim,
+  .glass-anim.is-open {
+    transform: none;
+    transition: opacity .15s ease;
+  }
+}
+
+html.glass-lite .glass,
+html.glass-lite .glass-overlay,
+html.glass-lite .glass-panel,
+html.glass-lite .glass-pill,
+html.glass-lite .glass-close {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html.glass-lite .glass {
+  background-color: var(--glass-lite-bg);
+}
+
+html.glass-lite .glass-overlay {
+  background-color: var(--glass-lite-overlay);
+}
+
+/* Keep the same fallback when filtering is unsupported, even without JS. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-overlay,
+  .glass-panel,
+  .glass-pill,
+  .glass-close {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .glass {
+    background-color: var(--glass-lite-bg);
+  }
+
+  .glass-overlay {
+    background-color: var(--glass-lite-overlay);
+  }
+}
+
+/* ADR-11: mobile menu */
+@media (max-width: 1199.98px) {
+  /* T88: a popover anchored over the hamburger, like the contact popover (T83/T86).
+     app.js sets --menu-pop-* from the hamburger's rect on open and resize. */
+  .mxd-menu__wrapper { padding: 0; }
+  .mxd-menu__base {
+    background: var(--glass-dim);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    opacity: 0 !important; /* Override the paused desktop timeline's inline opacity. */
+    transition: opacity .2s ease-in;
+  }
+  .mxd-nav__wrap.is-glass-open .mxd-menu__base { opacity: 1 !important; transition: opacity .32s ease; }
+
+  .mxd-menu__contain {
+    position: absolute;
+    top: var(--menu-pop-top, 15px);
+    left: var(--menu-pop-left, 15px);
+    width: min(300px, calc(100vw - 32px));
+    height: auto;
+    max-height: min(70vh, calc(100vh - var(--menu-pop-top, 15px) - 16px));
+    max-height: min(70vh, calc(100dvh - var(--menu-pop-top, 15px) - 16px - env(safe-area-inset-bottom)));
+    overflow: hidden;
+    z-index: 2; /* above the .mxd-menu__base veil (z-index 1) */
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    /* Draw the glass edge without reducing the original content width. */
+    border: 0;
+    border-radius: 3.8rem; /* T97: the mobile radius on tablet too (--_radius-l grows at 768px) */
+    color: var(--glass-text);
+    box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-border), inset 0 1px 0 rgba(255,255,255,.6), inset 1px 0 0 rgba(255,255,255,.35);
+    opacity: 0;
+    transform: scale(.6);
+    transform-origin: var(--menu-origin-x, 100%) var(--menu-origin-y, 0);
+    transition: transform .2s ease-in, opacity .2s ease-in;
+  }
+  :root[color-scheme="dark"] .mxd-menu__contain {
+    box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-border), inset 0 1px 0 rgba(255,255,255,.25), inset 1px 0 0 rgba(255,255,255,.12);
+  }
+  .mxd-menu__contain.is-open {
+    opacity: 1;
+    transform: scale(1);
+    transition: transform .32s cubic-bezier(.34,1.56,.64,1), opacity .32s cubic-bezier(.34,1.56,.64,1);
+  }
+  /* Height follows the content; the list scrolls inside the panel when it cannot fit. */
+  .mxd-menu__inner {
+    height: auto;
+    min-height: 0;
+    padding-top: 24px;
+    overflow-y: auto;
+  }
+  /* T88: the promo tagline is dropped from the mobile popover. */
+  .mxd-menu__right { display: none; }
+  /* T91: the copyright line is dropped from the mobile popover too; the list keeps 24px below. */
+  .mxd-menu__data { display: none; }
+  .mxd-menu__inner { padding-bottom: 24px; }
+  /* No visible close X, like the contact popover: the open hamburger fades out and lets taps
+     reach the panel. It stays focusable, so keyboard and screen-reader users can still close. */
+  .mxd-nav__hamburger .hamburger__line { transition: opacity .2s ease; }
+  .mxd-nav__hamburger.nav-open .hamburger__line { opacity: 0; }
+  .mxd-nav__hamburger.nav-open { pointer-events: none; }
+  .mxd-menu__contain.is-animating { will-change: transform, opacity; }
+  /* Only neutralize the paused desktop stagger; keep all original interior styles. */
+  .mxd-menu__contain .main-menu__item { opacity: 1 !important; transform: none !important; }
+  .mxd-menu__contain .menu-fade-in { opacity: 1 !important; }
+  html.glass-lite .mxd-menu__contain {
+    background: var(--glass-lite-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .mxd-menu__contain { background: var(--glass-lite-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .mxd-menu__contain { background: var(--glass-lite-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mxd-menu__contain, .mxd-menu__contain.is-open { transform: none; transition: opacity .15s ease; }
+    .mxd-menu__base { transition: opacity .15s ease; }
+  }
+}
+
+:root {
+  --glass-popover-bg: var(--glass-bg);
+  --glass-popover-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-border), inset 0 1px 0 rgba(255,255,255,.6), inset 1px 0 0 rgba(255,255,255,.35);
+  --glass-popover-blur: var(--glass-blur);
+  --glass-popover-solid: var(--glass-lite-bg);
+}
+:root[color-scheme="dark"] {
+  --glass-popover-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-border), inset 0 1px 0 rgba(255,255,255,.25), inset 1px 0 0 rgba(255,255,255,.12);
+}
+
+/* ADR-11: mobile contact modal; the card contents retain their original styles. */
+@media (max-width: 767.98px) {
+  .mfp-contact-glass .mfp-container { padding: 0; }
+  .mfp-contact-glass .mfp-container::before { display: none; }
+  .mfp-contact-glass .mfp-content {
+    position: fixed;
+    top: var(--contact-panel-top);
+    left: var(--contact-panel-left);
+    width: min(300px, calc(100vw - 32px));
+    vertical-align: top;
+  }
+  #contact-modal.mxd-contact-modal,
+  #contact-modal .mxd-demo-cards {
+    width: 100%;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  #contact-modal .mxd-demo-card__gradient { display: none; }
+  #contact-modal .mxd-spark-image { width: 64px; max-width: 64px; height: auto; }
+  #contact-modal .mxd-demo-cards__item::before,
+  #contact-modal .mxd-demo-cards__item::after { display: none; }
+  #contact-modal .mxd-demo-cards__item > * { flex-shrink: 0; }
+  /* The panel supplies the horizontal spacing, leaving 270px for four icons. */
+  #contact-modal .mxd-demo-cards__content { padding-left: 0; padding-right: 0; }
+  /* T85: keep four centered links per row and scale both glyph types by 20%. */
+  #contact-modal .demo-icons__item {
+    flex-basis: 48px;
+    width: 48px;
+    max-width: 48px;
+    height: 48px;
+    gap: 0;
+  }
+  #contact-modal .demo-icons__icon { width: 48px; height: 48px; }
+  #contact-modal .demo-icons__icon i { font-size: 2.4rem; }
+  #contact-modal .demo-icons__icon .demo-icons__brand-icon { width: 2.4rem; height: 2.4rem; }
+  #contact-modal .demo-icons__caption { display: none; }
+  #contact-modal .mxd-demo-cards__icons { gap: 12px 10px; }
+  .mfp-contact-glass.mfp-bg {
+    background: var(--glass-dim);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    opacity: 0;
+    transition: opacity .32s ease;
+  }
+  .mfp-contact-glass.mfp-bg.mfp-ready { opacity: 1; }
+  .mfp-contact-glass.mfp-bg.mfp-removing { opacity: 0; transition: opacity .2s ease-in; }
+  #contact-modal.mxd-contact-modal .mxd-demo-cards__item {
+    height: auto;
+    min-height: 0;
+    max-height: min(70vh, calc(100vh - var(--contact-panel-top) - 16px), var(--contact-panel-space));
+    max-height: min(70vh, calc(100dvh - var(--contact-panel-top) - 16px - env(safe-area-inset-bottom)), var(--contact-panel-space));
+    justify-content: flex-start;
+    padding: 24px 15px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    background: var(--glass-popover-bg);
+    -webkit-backdrop-filter: var(--glass-popover-blur);
+    backdrop-filter: var(--glass-popover-blur);
+    border: 0;
+    border-radius: var(--_radius-l);
+    box-shadow: var(--glass-popover-shadow);
+    opacity: 0;
+    transform: scale(.6);
+    transform-origin: var(--contact-origin-x) var(--contact-origin-y);
+    transition: transform .32s cubic-bezier(.34,1.56,.64,1), opacity .32s cubic-bezier(.34,1.56,.64,1);
+  }
+  #contact-modal .mxd-demo-cards__item::-webkit-scrollbar { display: none; }
+  .mfp-ready #contact-modal.mxd-contact-modal .mxd-demo-cards__item { opacity: 1; transform: scale(1); }
+  .mfp-removing #contact-modal.mxd-contact-modal .mxd-demo-cards__item {
+    opacity: 0;
+    transform: scale(.6);
+    transition: transform .2s ease-in, opacity .2s ease-in;
+  }
+  .mfp-contact-animating #contact-modal .mxd-demo-cards__item { will-change: transform, opacity; }
+  .mfp-contact-animating.mfp-bg { will-change: opacity; }
+  html.glass-lite #contact-modal.mxd-contact-modal .mxd-demo-cards__item {
+    background: var(--glass-popover-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    #contact-modal.mxd-contact-modal .mxd-demo-cards__item { background: var(--glass-popover-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    #contact-modal.mxd-contact-modal .mxd-demo-cards__item { background: var(--glass-popover-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #contact-modal.mxd-contact-modal .mxd-demo-cards__item,
+    .mfp-ready #contact-modal.mxd-contact-modal .mxd-demo-cards__item,
+    .mfp-removing #contact-modal.mxd-contact-modal .mxd-demo-cards__item { transform: none; transition: opacity .15s ease; }
+    .mfp-contact-glass.mfp-bg { transition: opacity .15s ease; }
+  }
+}
+
+/* ADR-11 / T95: Client Care "Case type" dropdown panel at all sizes, same material as the menu
+   and contact popovers. Double class beats the page's inline <style>. */
+.mxd-select-glass__menu.liquid-glass {
+  padding: 12px;
+  background: var(--glass-popover-bg);
+  background-image: none;
+  -webkit-backdrop-filter: var(--glass-popover-blur);
+  backdrop-filter: var(--glass-popover-blur);
+  border: 0;
+  border-radius: 3.8rem;
+  box-shadow: var(--glass-popover-shadow);
+}
+.mxd-select-glass__menu.liquid-glass::before,
+.mxd-select-glass__menu.liquid-glass::after { display: none; }
+html.glass-lite .mxd-select-glass__menu.liquid-glass {
+  background: var(--glass-popover-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .mxd-select-glass__menu.liquid-glass { background: var(--glass-popover-solid); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .mxd-select-glass__menu.liquid-glass { background: var(--glass-popover-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* T101: mobile popover motion matches the main menu, without an option stagger. */
+@media (max-width: 767.98px) {
+  .mxd-select-glass__menu.liquid-glass {
+    opacity: 0;
+    transform: scale(.6);
+    transform-origin: 50% 0;
+    transition: transform .2s ease-in, opacity .2s ease-in;
+  }
+  .mxd-select-glass__menu.liquid-glass.is-open {
+    opacity: 1;
+    transform: scale(1);
+    transition: transform .32s cubic-bezier(.34,1.56,.64,1), opacity .32s cubic-bezier(.34,1.56,.64,1);
+  }
+  .mxd-select-glass__menu.liquid-glass li[role="option"] {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mxd-select-glass__menu.liquid-glass,
+    .mxd-select-glass__menu.liquid-glass.is-open {
+      transform: none;
+      transition: opacity .15s;
+    }
+  }
+}
+
+/* ADR-11: desktop menu (T97: tablet uses the popover above) */
+@media (min-width: 1200px) {
+  /* Flip owns the geometry and animation; the closing surface keeps the same material. */
+  .mxd-menu__contain .hamburger__base,
+  .mxd-nav__wrap.is-flip-closing .hamburger__base {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 0;
+    color: var(--glass-text);
+    box-shadow: var(--glass-shadow),
+      inset 0 0 0 1px var(--glass-border),
+      inset 0 1px 0 rgba(255, 255, 255, .6),
+      inset 1px 0 0 rgba(255, 255, 255, .35);
+  }
+
+  :root[color-scheme="dark"] .mxd-menu__contain .hamburger__base,
+  :root[color-scheme="dark"] .mxd-nav__wrap.is-flip-closing .hamburger__base {
+    box-shadow: var(--glass-shadow),
+      inset 0 0 0 1px var(--glass-border),
+      inset 0 1px 0 rgba(255, 255, 255, .25),
+      inset 1px 0 0 rgba(255, 255, 255, .12);
+  }
+
+  /* Overlay opacity remains controlled by the existing GSAP timeline. */
+  .mxd-menu__base {
+    background: var(--glass-overlay);
+    -webkit-backdrop-filter: var(--glass-overlay-blur);
+    backdrop-filter: var(--glass-overlay-blur);
+  }
+
+  html.glass-lite .mxd-menu__contain .hamburger__base,
+  html.glass-lite .mxd-nav__wrap.is-flip-closing .hamburger__base {
+    background: var(--glass-lite-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  html.glass-lite .mxd-menu__base {
+    background: var(--glass-lite-overlay);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .mxd-menu__contain .hamburger__base,
+    .mxd-nav__wrap.is-flip-closing .hamburger__base {
+      background: var(--glass-lite-bg);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .mxd-menu__base {
+      background: var(--glass-lite-overlay);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}
+
+/* T103: solid Subin blue for the light-theme marquee and Since 1954. */
+:root[color-scheme="light"] .justice-marquee-section .liquid-glass-text,
+:root[color-scheme="light"] .liquid-glass-text.liquid-glass-text--strong {
+  color: var(--accent);
+  -webkit-text-fill-color: var(--accent);
+  background: none;
+  -webkit-text-stroke: 0;
+  filter: none;
+}
+
+/* T114 / T123: progressive blur for the home video and an iOS-style awards card. */
+:root,
+:root[color-scheme="light"] {
+  --hero-veil: rgba(255,255,255,.35);
+  --awards-fill: rgba(255,255,255,.14);
+  --awards-edge: rgba(255,255,255,.55);
+}
+
+:root[color-scheme="dark"] {
+  --hero-veil: rgba(7,7,7,.35);
+  --awards-fill: rgba(255,255,255,.06);
+  --awards-edge: rgba(255,255,255,.22);
+}
+
+.mxd-hero-05__videoblock .hero-home-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  display: block;
+}
+
+.mxd-hero-05__videoblock .hero-home-blur {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mxd-hero-05__videoblock .hero-home-blur--1 {
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 52%, #000 68%);
+  mask-image: linear-gradient(to bottom, transparent 52%, #000 68%);
+}
+
+.mxd-hero-05__videoblock .hero-home-blur--2 {
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 64%, #000 82%);
+  mask-image: linear-gradient(to bottom, transparent 64%, #000 82%);
+}
+
+.mxd-hero-05__videoblock .mxd-hero-05-videoblock__video::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 55%, var(--hero-veil) 100%);
+}
+
+.mxd-hero-05__videoblock .mxd-hero-05-videoblock__descr {
+  background-color: var(--awards-fill);
+  background-image: none;
+  border: 1px solid var(--awards-edge);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.mxd-hero-05__videoblock .mxd-hero-05-videoblock__descr::after {
+  display: none;
+}
+
+html.glass-lite .mxd-hero-05__videoblock .hero-home-blur {
+  display: none;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .mxd-hero-05__videoblock .hero-home-blur {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .mxd-hero-05__videoblock .hero-home-blur {
+    display: none;
+  }
+}
+
+/* T116: progressive blur for attorney heroes and an awards-style name card. */
+.attorney-hero-divider .attorney-hero-blur,
+.attorney-hero-divider .attorney-hero-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.attorney-hero-divider .attorney-hero-blur--1 {
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 52%, #000 68%);
+  mask-image: linear-gradient(to bottom, transparent 52%, #000 68%);
+}
+
+.attorney-hero-divider .attorney-hero-blur--2 {
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 64%, #000 82%);
+  mask-image: linear-gradient(to bottom, transparent 64%, #000 82%);
+}
+
+.attorney-hero-divider .attorney-hero-veil {
+  background: linear-gradient(to bottom, transparent 55%, var(--hero-veil) 100%);
+}
+
+.attorney-hero-divider .mxd-attorney-hero__descr {
+  z-index: 2;
+  background-color: var(--awards-fill);
+  background-image: none;
+  border: 1px solid var(--awards-edge);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.attorney-hero-divider .mxd-attorney-hero__descr::after {
+  display: none;
+}
+
+html.glass-lite .attorney-hero-divider .attorney-hero-blur {
+  display: none;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .attorney-hero-divider .attorney-hero-blur {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .attorney-hero-divider .attorney-hero-blur {
+    display: none;
+  }
+}

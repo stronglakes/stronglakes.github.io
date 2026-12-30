@@ -3,9 +3,9 @@
 
   <head>
     <meta charset="UTF-8">
-    <title>Subin Holiday Party — Invitación Digital & Gestión de Evento | Luis Fernando Fuertes</title>
-    <meta name="description" content="Diseño de invitación digital, sistema de registro WordPress–Microsoft, control de acceso y campañas de recordatorio por email y SMS para la holiday party de Subin Law en Nueva York.">
-    <meta name="keywords" content="Luis Fernando Fuertes, stronglakes, Subin, invitación digital, evento, WordPress, Microsoft, email marketing, SMS, Nueva York">
+    <title>Holiday Party 2026 | Luis Fernando Fuertes</title>
+    <meta name="description" content="Holiday Party 2026: invitación, aprobación por correo, pase en Wallet, cámara conectada, fotos y pantalla del salón. Prueba las demos.">
+    <meta name="keywords" content="Luis Fernando Fuertes, stronglakes, Subin Law, Holiday Party 2026, invitación digital, pase con QR, PHP, SQLite, IA para fotos">
     <meta name="author" content="Luis Fernando Fuertes">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -13,138 +13,18 @@
     <link rel="icon" href="img/favicon/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="img/favicon/apple-touch-icon.png">
     <link rel="manifest" href="img/favicon/manifest.webmanifest">
-    <meta property="og:title" content="Subin Holiday Party — Invitación Digital | Luis Fernando Fuertes">
-    <meta property="og:description" content="Gestión tecnológica completa para la holiday party del bufete Subin Law en Nueva York: invitación, registro, check-in y mailing.">
+    <meta property="og:title" content="Holiday Party 2026 | Luis Fernando Fuertes">
+    <meta property="og:description" content="Holiday Party 2026: invitación, aprobación por correo, pase en Wallet, cámara conectada, fotos y pantalla del salón. Prueba las demos.">
+    <meta property="og:image" content="https://stronglakes.github.io/img/works/holiday/subin-holiday-party.webp">
     <meta property="og:url" content="https://stronglakes.github.io/project-details-subin-holiday.html">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300..800&family=Funnel+Sans:ital,wght@0,300..800;1,300..800&display=swap">
     <link rel="stylesheet" type="text/css" href="css/loaders/loader.css">
     <link rel="stylesheet" type="text/css" href="css/plugins.css">
     <link rel="stylesheet" type="text/css" href="css/main.css">
+    <link rel="stylesheet" href="css/holiday-demos.css">
 
-    <style>
-      .hp-carousel{position:relative;width:100%;height:100%;contain:layout style paint}
-      .hp-c-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease;will-change:opacity}
-      .hp-c-frame.hp-c-active{opacity:1}
-
-      /* ===== COUNTDOWN ===== */
-
-      .hp-countdown {
-        background: linear-gradient(to bottom, #020507 0%, #103464 100%);
-        width: 100%;
-        height: 100%;
-        min-height: 320px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: 40px 28px;
-        box-sizing: border-box;
-        border-radius: inherit;
-      }
-      .hp-countdown__title {
-        color: #ffffff;
-        font-family: 'Averia Serif Libre', Georgia, serif;
-        font-weight: 700;
-        font-size: clamp(1.3rem, 1.6vw, 1.7rem);
-        text-align: center;
-        line-height: 1.45;
-        margin: 0 0 36px;
-      }
-      .hp-countdown__grid {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 12px;
-        width: 100%;
-      }
-      .hp-countdown__card {
-        background: #EFEFEF0F;
-        border-radius: 16px;
-        padding: 28px 10px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-      }
-      .hp-countdown__num {
-        color: #EAC780;
-        font-family: 'Averia Serif Libre', Georgia, serif;
-        font-size: clamp(30px, 3.5vw, 48px);
-        font-weight: 700;
-        line-height: 1;
-        letter-spacing: -0.01em;
-      }
-      .hp-countdown__label {
-        color: #ffffff;
-        font-family: 'Averia Serif Libre', Georgia, serif;
-        font-size: clamp(12px, 1.2vw, 16px);
-        font-weight: 400;
-        margin-top: 8px;
-        letter-spacing: 0.04em;
-      }
-      .hp-countdown__end {
-        display: none;
-        color: #ffffff;
-        font-family: 'Averia Serif Libre', Georgia, serif;
-        font-size: 1.3rem;
-        text-align: center;
-        margin-top: 20px;
-      }
-      @media (max-width: 600px) {
-        .hp-countdown__grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-        .hp-countdown__num  { font-size: 36px; }
-        .hp-countdown__label { font-size: 14px; }
-      }
-
-      /* ===== SMS RECORDATORIO VIDEO ===== */
-      .hp-sms-card {
-        padding: 0;
-        position: relative;
-      }
-      .hp-sms-video {
-        position: absolute;
-        top: 0; left: 0;
-        width: 100%; height: 100%;
-        object-fit: cover;
-        object-position: 50% 30%;
-        z-index: 0;
-      }
-      .hp-sms-gradient {
-        position: absolute;
-        bottom: 0; left: 0; right: 0;
-        height: 55%;
-        background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 50%, transparent 100%);
-        z-index: 1;
-      }
-      .hp-sms-text {
-        position: absolute;
-        bottom: 40px;
-        left: 48px;
-        z-index: 2;
-        max-width: 600px;
-      }
-      .hp-sms-label {
-        margin: 0 0 10px;
-        color: #aaaaaa;
-        font-size: 12px;
-        font-weight: 500;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-      }
-      .hp-sms-title {
-        margin: 0;
-        color: #ffffff;
-        font-size: 26px;
-        font-weight: 700;
-        line-height: 1.3;
-      }
-      @media (max-width: 600px) {
-        .hp-sms-text { bottom: 24px; left: 24px; right: 24px; max-width: 100%; }
-        .hp-sms-title { font-size: 18px; }
-      }
-    </style>
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FAF7F6">
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161616">
     <meta name="msapplication-navbutton-color" content="#161616">
@@ -198,246 +78,208 @@
     <!-- Page Content Start -->
     <main id="mxd-page-content" class="mxd-page-content inner-page-content">
 
-      <!-- Titular del proyecto -->
+      <!-- Project introduction -->
       <div class="mxd-section mxd-section-inner-headline padding-default">
         <div class="mxd-container grid-container">
           <div class="mxd-block loading-wrap">
             <div class="container-fluid px-0">
               <div class="row gx-0">
-
                 <div class="col-12 col-xl-2 mxd-grid-item no-margin">
                   <div class="mxd-block__name name-project-link loading__fade">
-                    <a class="btn btn-anim btn-line-small btn-muted slide-right-up" href="project-details-subin.html" rel="noopener">
+                    <a class="btn btn-anim btn-line-small btn-muted slide-right-up" href="project-details-subin.html">
                       <span class="btn-caption">Ver proyecto Subin</span>
                       <i class="ph ph-arrow-up-right"></i>
                     </a>
                   </div>
                 </div>
-
                 <div class="col-12 col-xl-10 mxd-grid-item no-margin">
                   <div class="mxd-block__content">
                     <div class="mxd-block__inner-headline loading__item">
-                      <h1 class="inner-headline__title">Holiday Party</h1>
+                      <h1 class="inner-headline__title">Holiday Party 2026</h1>
                     </div>
                   </div>
                 </div>
-
               </div>
               <div class="row g-0">
                 <div class="col-12 col-xl-2"></div>
-
                 <div class="col-12 col-xl-6 mxd-grid-item no-margin">
                   <div class="inner-headline__paragraph loading__item">
-                    <p>La holiday party anual de Subin Law no era un evento cualquiera: abogados socios, jueces, asambleístas y personalidades del ámbito jurídico y político de Nueva York eran parte de la lista de invitados. El nivel del evento exigía una logística digital impecable, desde la primera invitación hasta el control de acceso en la puerta.</p>
+                    <p>La invitación digital de la fiesta de fin de año de Subin Law, un bufete de Nueva York, terminó cubriendo todo el evento: registro, aprobación por correo, pase con QR en Google Wallet, control de puerta, conexión directa con la cámara del fotógrafo, fotos mejoradas con IA y pantalla del salón. En esta página puedes probar las pantallas en vivo, con datos ficticios.</p>
                   </div>
                   <div class="inner-headline__data">
                     <div class="mxd-data-list">
-                      <div class="container-fluid p-0">
-                        <div class="row g-0">
-                          <div class="col-12 col-md-6 col-xl-5 mxd-data-list__column loading__item">
-                            <div class="mxd-data-list__item">
-                              <p class="mxd-data-list__name">Cliente</p>
-                              <p class="mxd-data-list__content">Subin Law</p>
-                            </div>
-                            <div class="mxd-data-list__item">
-                              <p class="mxd-data-list__name">Servicio</p>
-                              <p class="mxd-data-list__content">Evento Digital / Marketing</p>
-                            </div>
-                          </div>
-                          <div class="col-12 col-md-6 col-xl-5 mxd-data-list__column loading__item">
-                            <div class="mxd-data-list__item">
-                              <p class="mxd-data-list__name">Industria</p>
-                              <p class="mxd-data-list__content">Legal / New York</p>
-                            </div>
-                            <div class="mxd-data-list__item">
-                              <p class="mxd-data-list__name">Fecha</p>
-                              <p class="mxd-data-list__content">Diciembre 2025</p>
-                            </div>
-                          </div>
+                      <div class="row g-0">
+                        <div class="col-12 col-md-6 mxd-data-list__column loading__item">
+                          <div class="mxd-data-list__item"><p class="mxd-data-list__name">Cliente</p><p class="mxd-data-list__content">Subin Law</p></div>
+                          <div class="mxd-data-list__item"><p class="mxd-data-list__name">Servicio</p><p class="mxd-data-list__content">Producto digital para evento</p></div>
+                        </div>
+                        <div class="col-12 col-md-6 mxd-data-list__column loading__item">
+                          <div class="mxd-data-list__item"><p class="mxd-data-list__name">Industria</p><p class="mxd-data-list__content">Legal / Nueva York</p></div>
+                          <div class="mxd-data-list__item"><p class="mxd-data-list__name">Fecha</p><p class="mxd-data-list__content">Octubre – diciembre 2026</p></div>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
-
                 <div class="col-12 col-xl-4 mxd-grid-item no-margin">
                   <div class="inner-headline__tags loading__fade">
-                    <span class="tag tag-default tag-outline-medium">Invitación Digital</span>
-                    <span class="tag tag-default tag-outline-medium">WordPress</span>
-                    <span class="tag tag-default tag-outline-medium">Power Automate</span>
-                    <span class="tag tag-default tag-outline-medium">Microsoft 365</span>
-                    <span class="tag tag-default tag-outline-medium">Email Marketing</span>
-                    <span class="tag tag-default tag-outline-medium">SMS</span>
-                    <span class="tag tag-default tag-outline-medium">Evento</span>
+                    <span class="tag tag-default tag-outline-medium">Invitación digital</span>
+                    <span class="tag tag-default tag-outline-medium">Pase con QR</span>
+                    <span class="tag tag-default tag-outline-medium">PHP + SQLite</span>
+                    <span class="tag tag-default tag-outline-medium">Sin conexión</span>
+                    <span class="tag tag-default tag-outline-medium">n8n + Excel</span>
+                    <span class="tag tag-default tag-outline-medium">Google Wallet</span>
+                    <span class="tag tag-default tag-outline-medium">IA para fotos</span>
+                    <span class="tag tag-default tag-outline-medium">App Android</span>
                   </div>
                 </div>
               </div>
-
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Imagen principal -->
       <div class="mxd-section">
         <div class="mxd-container">
           <div class="mxd-divider loading__fade">
             <div class="mxd-divider__video">
-              <img src="img/works/holiday/Subin-base-Holida.png" alt="Subin Holiday Party">
+              <img src="img/works/holiday/2026/portada.webp" alt="Portada de Holiday Party 2026" width="1600" height="1143">
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Detalles del proyecto -->
-      <div class="mxd-section mxd-project overflow-hidden">
-        <div class="mxd-container grid-container">
+      <!-- Project details -->
+      <div class="mxd-section mxd-project">
+        <div class="mxd-container grid-container hp-page">
+          <section class="mxd-project__block pre-grid">
+            <div class="container-fluid px-0"><div class="row gx-0">
+              <div class="col-12 col-xl-5 mxd-grid-item no-margin"><div class="mxd-project__subtitle"><h2 class="reveal-type anim-uni-in-up">Reto</h2></div></div>
+              <div class="col-12 col-xl-6 mxd-grid-item no-margin"><div class="mxd-project__content"><div class="mxd-project__paragraph">
+                <p class="t-large t-bright anim-uni-in-up">Un solo enlace tenía que servir a tres públicos muy distintos: los invitados, el equipo de la puerta y el fotógrafo. Y tenía que funcionar en el piso 55 de One Vanderbilt, donde la señal falla.</p>
+                <p class="anim-uni-in-up">La fiesta fue el 18 de diciembre de 2026 en The Centurion, Nueva York. Lo que empezó como una invitación con confirmación de asistencia creció hasta acompañar la noche completa: antes, para registrarse; durante, para entrar; y después, para volver a ver las fotos. Todo sin instalar una app.</p>
+              </div></div></div>
+            </div></div>
+          </section>
 
-          <!-- Reto -->
-          <div class="mxd-project__block pre-grid">
-            <div class="container-fluid px-0">
-              <div class="row gx-0">
-                <div class="col-12 col-xl-5 mxd-grid-item no-margin">
-                  <div class="mxd-project__subtitle">
-                    <h2 class="reveal-type anim-uni-in-up">Reto</h2>
-                  </div>
-                </div>
-                <div class="col-12 col-xl-6 mxd-grid-item no-margin">
-                  <div class="mxd-project__content">
-                    <div class="mxd-project__paragraph">
-                      <p class="t-large t-bright anim-uni-in-up">Organizar la holiday party de un bufete con 70 años de historia en Manhattan, con una lista de invitados que incluía jueces, asambleístas y figuras del ámbito legal neoyorquino, requería una solución tecnológica a la altura del evento.</p>
-                      <p class="anim-uni-in-up">El bufete necesitaba gestionar todo el ciclo del evento de manera digital y centralizada: diseñar y distribuir una invitación formal que reflejara el prestigio del evento, habilitar un sistema de registro de asistentes con confirmación automática, garantizar la seguridad en el ingreso mediante verificación de identidad, y mantener el contacto con los invitados antes del evento a través de recordatorios por correo y SMS. El reto adicional era integrar el registro de asistentes con el ecosistema Microsoft que el equipo del bufete ya utilizaba internamente.</p>
-                    </div>
-                  </div>
-                </div>
+          <div class="mxd-project__block no-margin hp-event-photos">
+            <div class="mxd-project-cards"><div class="container-fluid px-0"><div class="row gx-0">
+              <div class="col-12 col-xl-7 mxd-project-cards__item mxd-grid-item anim-uni-scale-in-right">
+                <figure>
+                  <div class="mxd-project-cards__inner bg-base-tint radius-m"><div class="hp-carousel">
+                    <img class="hp-c-frame hp-c-active" src="img/works/holiday/2026/evento-1.webp" alt="Invitados en la fiesta de Subin Law" width="1600" height="1067" decoding="async">
+                    <img class="hp-c-frame" src="img/works/holiday/2026/evento-2.webp" alt="Celebración de los invitados de Subin Law" width="1400" height="1120" loading="lazy" decoding="async">
+                    <img class="hp-c-frame" src="img/works/holiday/2026/evento-3.webp" alt="Invitados durante la celebración" width="1400" height="1120" loading="lazy" decoding="async">
+                  </div></div>
+                  <figcaption>Fotos de la edición 2025.</figcaption>
+                </figure>
               </div>
-            </div>
+              <div class="col-12 col-xl-5 mxd-project-cards__item mxd-grid-item anim-uni-scale-in-left">
+                <div class="mxd-project-cards__inner bg-base-tint radius-m"><img class="hp-tower" src="img/works/holiday/2026/torre.webp" alt="Torre One Vanderbilt en Nueva York" width="1100" height="1100" loading="lazy" decoding="async"></div>
+              </div>
+            </div></div></div>
           </div>
 
-          <!-- Imágenes -->
-          <div class="mxd-project__block no-margin">
-            <div class="mxd-project-cards">
-              <div class="container-fluid px-0">
-                <div class="row gx-0">
-                  <div class="col-12 col-xl-7 mxd-project-cards__item mxd-grid-item anim-uni-scale-in-right">
-                    <div class="mxd-project-cards__inner bg-base-tint radius-m">
-                      <div class="hp-carousel">
-                        <img class="hp-c-frame hp-c-active" src="img/works/holiday/asistente-1.webp" alt="Holiday Party — Asistetes">
-                        <img class="hp-c-frame" src="img/works/holiday/asistente-2.webp" alt="Holiday Party — Asistetes" loading="lazy">
-                      </div>
+          <section class="mxd-project__block hp-section">
+            <div class="container-fluid px-0"><div class="row gx-0">
+              <div class="col-12 col-xl-5 mxd-grid-item no-margin"><div class="mxd-project__subtitle"><h2 class="reveal-type anim-uni-in-up">Pruébala en vivo</h2></div></div>
+              <div class="col-12 col-xl-6 mxd-grid-item no-margin"><div class="mxd-project__content"><div class="mxd-project__paragraph"><p class="anim-uni-in-up">Esta es la invitación real, con un servidor simulado en tu navegador. Ábrela, regístrate y mira tu pase. Nada de lo que escribas sale de tu dispositivo.</p></div></div></div>
+              <div class="col-12 mxd-grid-item no-margin hp-live-cards">
+                <div class="hp-invitation bg-base-tint radius-m">
+                  <div class="hp-invitation__choices">
+                    <h3>La invitación</h3>
+                    <div class="hp-moments" role="group" aria-label="Momentos de la invitación">
+                      <button type="button" data-phase="before" data-image="invitacion-antes" data-caption="La cuenta regresiva y el registro. Al enviarlo recibes tu pase con QR." aria-pressed="true"><span class="hp-moment__name">Antes</span><span class="hp-moment__description">La cuenta regresiva y el registro. Al enviarlo recibes tu pase con QR.</span></button>
+                      <button type="button" data-phase="during" data-image="invitacion-durante" data-caption="La noche del evento, el pase pasa al primer plano." aria-pressed="false"><span class="hp-moment__name">Durante</span><span class="hp-moment__description">La noche del evento, el pase pasa al primer plano.</span></button>
+                      <button type="button" data-phase="after" data-image="invitacion-despues" data-caption="La portada se convierte en la puerta de entrada al álbum de fotos." aria-pressed="false"><span class="hp-moment__name">Después</span><span class="hp-moment__description">La portada se convierte en la puerta de entrada al álbum de fotos.</span></button>
+                      <button type="button" data-phase="closed" data-image="invitacion-dia-siguiente" data-caption="«Relive the night»: el registro se cierra solo y quedan las fotos." aria-pressed="false"><span class="hp-moment__name">Al día siguiente</span><span class="hp-moment__description">«Relive the night»: el registro se cierra solo y quedan las fotos.</span></button>
                     </div>
+                    <p class="hp-note hp-invitation__note">En la demo el registro se aprueba al instante.</p>
                   </div>
-                  <div class="col-12 col-xl-5 mxd-project-cards__item mxd-grid-item anim-uni-scale-in-left">
-                    <div class="mxd-project-cards__inner radius-m" style="padding:0;">
-                      <div class="hp-countdown">
-                        <p class="hp-countdown__title">Join us for a night of<br>joy and celebration!</p>
-                        <div class="hp-countdown__grid" id="hp-cd-grid">
-                          <div class="hp-countdown__card">
-                            <span class="hp-countdown__num" id="hp-cd-d">00</span>
-                            <span class="hp-countdown__label">Days</span>
-                          </div>
-                          <div class="hp-countdown__card">
-                            <span class="hp-countdown__num" id="hp-cd-h">00</span>
-                            <span class="hp-countdown__label">Hours</span>
-                          </div>
-                          <div class="hp-countdown__card">
-                            <span class="hp-countdown__num" id="hp-cd-m">00</span>
-                            <span class="hp-countdown__label">Minutes</span>
-                          </div>
-                          <div class="hp-countdown__card">
-                            <span class="hp-countdown__num" id="hp-cd-s">00</span>
-                            <span class="hp-countdown__label">Seconds</span>
-                          </div>
-                        </div>
-                        <p class="hp-countdown__end" id="hp-cd-end">¡El evento ha comenzado!</p>
-                      </div>
+                  <div class="hp-invitation__preview">
+                    <div class="hp-demo hp-demo--phone hp-demo--invitation" data-hp-demo data-name="Invitación" data-title="Demo de la invitación" data-src="demos/holiday-2026/invitation/index.html?phase=before">
+                      <img src="img/works/holiday/2026/invitacion-antes.webp" alt="Captura de la invitación antes del evento" width="600" height="1298" loading="lazy" decoding="async">
+                      <a class="hp-demo__fallback" href="demos/holiday-2026/invitation/index.html?phase=before">Abrir la demo</a>
                     </div>
-                  </div>
-                  <div class="col-12 col-xl-5 mxd-project-cards__item mxd-grid-item anim-uni-scale-in-right">
-                    <div class="mxd-project-cards__inner bg-base-tint radius-m">
-                      <img src="img/works/holiday/torre-centurion.png" alt="Holiday Party — Torre Centurion">
-                    </div>
-                  </div>
-                  <div class="col-12 col-xl-7 mxd-project-cards__item mxd-grid-item anim-uni-scale-in-left">
-                    <div class="mxd-project-cards__inner hp-sms-card radius-m">
-                      <video class="hp-sms-video" autoplay muted loop playsinline>
-                        <source src="video/Holiday/sms.mp4" type="video/mp4">
-                      </video>
-                      <div class="hp-sms-gradient"></div>
-                      <div class="hp-sms-text">
-                        <p class="hp-sms-label">Recordatorios</p>
-                        <p class="hp-sms-title">Los invitados recibieron emails y SMS</p>
-                      </div>
-                    </div>
+                    <p class="hp-moment-caption" data-moment-caption>La cuenta regresiva y el registro. Al enviarlo recibes tu pase con QR.</p>
                   </div>
                 </div>
+                <div class="hp-screen-grid">
+                  <article class="hp-showcase hp-showcase--split bg-base-tint radius-m">
+                    <div class="hp-showcase__text"><h3>La aprobación llega al correo y a Wallet</h3>
+                      <p>Cada registro llegaba a un Excel. Cuando una persona del equipo lo aprobaba, el invitado recibía un correo de confirmación con su pase, sin que nadie lo escribiera a mano.</p>
+                      <p>El pase con QR se guardaba en Google Wallet desde el registro y cambiaba solo a «Confirmed» con la aprobación. En iPhone se guardaba como imagen o en el calendario.</p>
+                    </div>
+                    <figure class="hp-pair"><div class="hp-pair__phones">
+                      <img src="img/works/holiday/2026/correo.webp" alt="Recreación del correo de aprobación con el pase" width="600" height="1298" loading="lazy" decoding="async">
+                      <img src="img/works/holiday/2026/wallet.webp" alt="Recreación del pase en Google Wallet" width="600" height="1298" loading="lazy" decoding="async">
+                    </div><figcaption class="hp-note">Recreación con datos ficticios.</figcaption></figure>
+                  </article>
+                  <article class="hp-showcase bg-base-tint radius-m">
+                    <div class="hp-showcase__text"><h3>El equipo de la puerta</h3><p>La puerta tenía su propia app, protegida con PIN: lista en vivo, búsqueda por nombre o número de pase, ingreso de un solo uso y contador de personas, incluidos los acompañantes. Seguía funcionando sin conexión y se sincronizaba al volver la señal.</p><p class="hp-try"><strong>Prueba:</strong> Busca a un invitado, admítelo y mira subir el contador. Si te registraste arriba, tu nombre está en la lista.</p></div>
+                    <div class="hp-demo hp-demo--phone" data-hp-demo data-name="Puerta" data-title="Demo de la app de puerta" data-src="demos/holiday-2026/door/index.html"><img src="img/works/holiday/2026/puerta.webp" alt="Captura de la app de puerta" width="600" height="1298" loading="lazy" decoding="async"><a class="hp-demo__fallback" href="demos/holiday-2026/door/index.html">Abrir la demo</a></div>
+                  </article>
+                  <article class="hp-showcase bg-base-tint radius-m">
+                    <div class="hp-showcase__text"><h3>FotoPuente: de la cámara al sitio</h3><p>Desarrollé una app para Android que conecta la cámara con el sitio del evento. La Canon envía cada foto por Wi-Fi al teléfono, y FotoPuente la prepara y la sube sola a la galería, sin cables ni tarjetas de por medio.</p><p class="hp-flow">Cámara Canon → FotoPuente → Galería del evento</p><p class="hp-note">Si se cae la conexión, las fotos esperan en el teléfono y se suben al volver la señal.</p></div>
+                    <figure class="hp-fixed-phone"><div class="hp-fixed-phone__frame"><img src="img/works/holiday/2026/fotopuente.webp" alt="Recreación de la app FotoPuente" width="600" height="1298" loading="lazy" decoding="async"></div><figcaption class="hp-note">Recreación con datos ficticios.</figcaption></figure>
+                  </article>
+                  <article class="hp-showcase bg-base-tint radius-m">
+                    <div class="hp-showcase__text"><h3>El fotógrafo y la IA</h3><p>Las fotos llegaban a la página del fotógrafo, donde se elegía cuáles mejorar. Un modelo de IA corregía la luz, el ruido y los reflejos del flash, y la versión final pasaba al álbum. La original siempre se guardaba.</p><p class="hp-try"><strong>Prueba:</strong> Pulsa las estrellas en una foto de «Originals» y, cuando termine, ábrela y mantén pulsado «Compare».</p><p class="hp-note">Simulación: la versión editada de cada foto de muestra se preparó de antemano.</p></div>
+                    <div class="hp-demo hp-demo--phone" data-hp-demo data-name="Fotógrafo" data-title="Demo de la página del fotógrafo" data-src="demos/holiday-2026/photos/index.html"><img src="img/works/holiday/2026/fotografo-movil.webp" alt="Captura móvil de la página del fotógrafo" width="600" height="1298" loading="lazy" decoding="async"><a class="hp-demo__fallback" href="demos/holiday-2026/photos/index.html">Abrir la demo</a></div>
+                  </article>
+                  <article class="hp-showcase bg-base-tint radius-m">
+                    <div class="hp-showcase__text"><h3>Así empezó: el sobre</h3><p>La primera versión era un sobre de vidrio: el sello se rompe, la solapa gira y la carta sale. En noviembre dio paso a una tarjeta de video y a una portada que cambia sola según la hora del evento.</p><p class="hp-try"><strong>Prueba:</strong> Abre el sobre y pasa las tarjetas con las flechas o deslizando.</p></div>
+                    <div class="hp-demo hp-demo--phone" data-hp-demo data-name="Sobre" data-title="Demo del sobre" data-src="demos/holiday-2026/envelope/index.html?phase=before"><img src="img/works/holiday/2026/sobre.webp" alt="Captura de la primera versión de la invitación con sobre" width="600" height="1298" loading="lazy" decoding="async"><a class="hp-demo__fallback" href="demos/holiday-2026/envelope/index.html?phase=before">Abrir la demo</a></div>
+                  </article>
+                  <article class="hp-showcase hp-showcase--television bg-base-tint radius-m">
+                    <div class="hp-showcase__text"><h3>La pantalla del salón</h3><p>En el salón, una pantalla pasaba las fotos oficiales a medida que se publicaban, con un QR para que los invitados abrieran la invitación y compartieran las suyas.</p><p class="hp-try"><strong>Prueba:</strong> Si mejoraste una foto en la demo anterior, también aparece aquí.</p></div>
+                    <div class="hp-tv"><div class="hp-demo hp-demo--screen" data-hp-demo data-name="Pantalla del salón" data-title="Demo de la pantalla del salón" data-src="demos/holiday-2026/wall/index.html"><img src="img/works/holiday/2026/pantalla.webp" alt="Captura de la pantalla del salón" width="1280" height="720" loading="lazy" decoding="async"><a class="hp-demo__fallback" href="demos/holiday-2026/wall/index.html">Abrir la demo</a></div></div>
+                  </article>
+                </div>
               </div>
-            </div>
-          </div>
+            </div></div>
+          </section>
 
-          <!-- Solución -->
-          <div class="mxd-project__block">
-            <div class="container-fluid px-0">
-              <div class="row gx-0">
-                <div class="col-12 col-xl-5 mxd-grid-item no-margin">
-                  <div class="mxd-project__subtitle">
-                    <h2 class="reveal-type anim-uni-in-up">Solución</h2>
-                  </div>
-                </div>
-                <div class="col-12 col-xl-6 mxd-grid-item no-margin">
-                  <div class="mxd-project__content">
-                    <div class="mxd-project__paragraph medium-text">
-                      <p class="anim-uni-in-up">La invitación digital fue el resultado de una colaboración entre tres especialistas: <a href="https://www.instagram.com/xembrand_art/" target="_blank" rel="noopener">Xavier Medtranda</a> diseñó la composición gráfica —tipografía elegante, paleta acorde al evento de fin de año— y Anthony Pérez produjo y animó la pieza. El punto de partida fue una fotografía espontánea del CEO de Subin Law tomada en el propio lugar del evento, imagen que sirvió de base para generar con inteligencia artificial tanto la invitación como el video promocional. Mi rol fue adaptar toda esa producción al entorno web, preservar las animaciones en la plataforma digital y gestionar la distribución por email con seguimiento de apertura para identificar a los invitados que aún no habían respondido.</p>
-                      <p class="anim-uni-in-up">Para el registro de asistentes construí un formulario en WordPress integrado con Power Automate, que al recibir cada confirmación disparaba un flujo automatizado hacia Microsoft 365: los datos del asistente se escribían en tiempo real en una hoja de cálculo compartida con el equipo organizador, sin intervención manual. Esto permitía al equipo de Subin Law ver en todo momento cuántas personas habían confirmado, sus datos de contacto y cualquier requerimiento especial.</p>
-                      <p class="anim-uni-in-up">El sistema de check-in al ingreso del evento operaba sobre la misma base de datos: los organizadores podían verificar en tiempo real si un asistente estaba en la lista de confirmados, reduciendo tiempos de espera y eliminando la posibilidad de errores. La seguridad del evento quedaba respaldada por un registro digital consultable desde cualquier dispositivo.</p>
-                      <p class="anim-uni-in-up">La campaña de recordatorios se ejecutó en dos canales con personalización dinámica: cada email incluía el nombre del invitado en el asunto y el cuerpo, y fue diseñado con animaciones HTML para reforzar el tono del evento. Los invitados que no abrieron el correo recibieron un SMS de seguimiento con los detalles clave —dirección, código de vestimenta y hora de inicio— garantizando una alta tasa de confirmación efectiva el día del evento.</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <section class="mxd-project__block hp-section">
+            <div class="container-fluid px-0"><div class="row gx-0">
+              <div class="col-12 col-xl-5 mxd-grid-item no-margin"><div class="mxd-project__subtitle"><h2 class="reveal-type anim-uni-in-up">Resultados medidos</h2></div></div>
+              <div class="col-12 mxd-grid-item no-margin"><div class="hp-results">
+                <div class="hp-card bg-base-tint radius-m"><strong>958 → 166 KB</strong><p>CSS de la invitación, sin cambios visuales en 45 pantallas comparadas</p></div>
+                <div class="hp-card bg-base-tint radius-m"><strong>549 → 3 MB</strong><p>datos de la lista al subir 1500 fotos de golpe</p></div>
+                <div class="hp-card bg-base-tint radius-m"><strong>49,9 → 16,8 ms</strong><p>por cuadro en una galería de 1500 fotos, con el procesador limitado 6 veces</p></div>
+                <div class="hp-card bg-base-tint radius-m"><strong>0 errores</strong><p>en la prueba de estrés con 200 invitados simulados</p></div>
+              </div><p class="hp-note hp-results__note anim-uni-in-up">Mediciones en pruebas controladas, no durante la fiesta.</p></div>
+            </div></div>
+          </section>
 
-          <!-- Componentes del sistema -->
-          <div class="mxd-project__block">
-            <div class="container-fluid px-0">
-              <div class="row gx-0">
-                <div class="col-12 col-xl-5 mxd-grid-item no-margin">
-                  <div class="mxd-project__subtitle">
-                    <h2 class="reveal-type anim-uni-in-up">Sistema completo</h2>
-                  </div>
+          <section class="mxd-project__block hp-section">
+            <div class="container-fluid px-0"><div class="row gx-0">
+              <div class="col-12 col-xl-5 mxd-grid-item no-margin"><div class="mxd-project__subtitle"><h2 class="reveal-type anim-uni-in-up">Tecnologías</h2></div></div>
+              <div class="col-12 col-xl-6 mxd-grid-item no-margin"><div class="mxd-project__content"><div class="mxd-project__paragraph">
+                <div class="mxd-data-list hp-tech">
+                  <div class="mxd-data-list__item"><p class="mxd-data-list__name">Interfaz</p><p class="mxd-data-list__content">HTML, CSS y JavaScript sin framework, con GSAP para las animaciones</p></div>
+                  <div class="mxd-data-list__item"><p class="mxd-data-list__name">Servidor</p><p class="mxd-data-list__content">PHP 8 con SQLite</p></div>
+                  <div class="mxd-data-list__item"><p class="mxd-data-list__name">Operación</p><p class="mxd-data-list__content">n8n y Microsoft Excel para aprobar invitados; Google Wallet para guardar el pase</p></div>
+                  <div class="mxd-data-list__item"><p class="mxd-data-list__name">Sin conexión</p><p class="mxd-data-list__content">Service workers para abrir la invitación, los pases y la puerta sin señal</p></div>
+                  <div class="mxd-data-list__item"><p class="mxd-data-list__name">Fotos</p><p class="mxd-data-list__content">Grok Image 2.0, con filtro humano, proporción fija y tope de gasto</p></div>
+                  <div class="mxd-data-list__item"><p class="mxd-data-list__name">Cámara</p><p class="mxd-data-list__content">FotoPuente, app Android propia en Java que recibe las fotos por FTP en la red Wi-Fi</p></div>
+                  <div class="mxd-data-list__item hp-tech__full"><p class="mxd-data-list__name">Proceso</p><p class="mxd-data-list__content">Dirigí el desarrollo con dos IA: Claude como arquitecto y revisor, y Codex como desarrollador</p></div>
                 </div>
-                <div class="col-12 col-xl-6 mxd-grid-item no-margin">
-                  <div class="mxd-data-list">
-                    <div class="container-fluid p-0">
-                      <div class="row g-0">
-                        <div class="col-12 col-md-6 mxd-data-list__column loading__item">
-                          <div class="mxd-data-list__item">
-                            <p class="mxd-data-list__name">Invitación digital</p>
-                            <p class="mxd-data-list__content">Diseño personalizado, distribución por email con tracking de apertura</p>
-                          </div>
-                          <div class="mxd-data-list__item">
-                            <p class="mxd-data-list__name">Registro de asistentes</p>
-                            <p class="mxd-data-list__content">Formulario WordPress + Power Automate con sincronización en tiempo real a Microsoft 365</p>
-                          </div>
-                        </div>
-                        <div class="col-12 col-md-6 mxd-data-list__column loading__item">
-                          <div class="mxd-data-list__item">
-                            <p class="mxd-data-list__name">Check-in &amp; seguridad</p>
-                            <p class="mxd-data-list__content">Sistema de verificación en puerta con lista de asistentes en tiempo real</p>
-                          </div>
-                          <div class="mxd-data-list__item">
-                            <p class="mxd-data-list__name">Campaña de recordatorios</p>
-                            <p class="mxd-data-list__content">Emails animados con nombre personalizado y SMS de seguimiento para no-openers</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+              </div></div></div>
+            </div></div>
+          </section>
+
+          <section class="mxd-project__block hp-section">
+            <div class="container-fluid px-0"><div class="row gx-0">
+              <div class="col-12 col-xl-5 mxd-grid-item no-margin"><div class="mxd-project__subtitle"><h2 class="reveal-type anim-uni-in-up">Lo que aprendí</h2></div></div>
+              <div class="col-12 mxd-grid-item no-margin hp-lessons-wrap"><div class="mxd-project__content"><div class="mxd-project__paragraph"><div class="hp-lessons">
+                <div class="hp-card bg-base-tint radius-m"><h3>Diseñar para la noche real</h3><p>El ingreso con QR era el requisito para ver las fotos, pero nadie usó el escáner. Lo cambiamos esa misma noche: bastaba con un pase aprobado.</p></div>
+                <div class="hp-card bg-base-tint radius-m"><h3>Medir antes de optimizar</h3><p>La galería lenta parecía un problema de JavaScript. Era de pintado: cientos de capas con desenfoque.</p></div>
+                <div class="hp-card bg-base-tint radius-m"><h3>La IA necesita límites</h3><p>Un modelo de edición vuelve a generar la imagen completa. Hicieron falta reglas sobre los rostros y una persona que eligiera qué publicar.</p></div>
+                <div class="hp-card bg-base-tint radius-m"><h3>Probar en teléfonos reales</h3><p>Los errores más difíciles de iPhone y Android no aparecían en la emulación.</p></div>
+              </div></div></div></div>
+            </div></div>
+          </section>
 
           <!-- Navegación entre proyectos -->
           <div class="mxd-project__block no-margin">
@@ -485,71 +327,7 @@
     <script src="js/components.js"></script>
     <script src="js/libs.min.js"></script>
     <script src="js/app.js"></script>
-    <!-- Countdown Timer -->
-    <script>
-    (function () {
-      var targetDate = new Date('2099-12-31T23:59:59');
-
-      var elD   = document.getElementById('hp-cd-d');
-      var elH   = document.getElementById('hp-cd-h');
-      var elM   = document.getElementById('hp-cd-m');
-      var elS   = document.getElementById('hp-cd-s');
-      var elEnd = document.getElementById('hp-cd-end');
-      var elGrid = document.getElementById('hp-cd-grid');
-      if (!elD) return;
-
-      function pad(n) { return n < 10 ? '0' + n : String(n); }
-
-      function tick() {
-        var diff = targetDate - new Date();
-        if (diff <= 0) {
-          clearInterval(timer);
-          elGrid.style.display = 'none';
-          elEnd.style.display  = 'block';
-          return;
-        }
-        var days    = Math.floor(diff / 86400000);
-        var hours   = Math.floor((diff % 86400000) / 3600000);
-        var minutes = Math.floor((diff % 3600000)  / 60000);
-        var seconds = Math.floor((diff % 60000)    / 1000);
-        elD.textContent = pad(days);
-        elH.textContent = pad(hours);
-        elM.textContent = pad(minutes);
-        elS.textContent = pad(seconds);
-      }
-
-      tick();
-      var timer = setInterval(tick, 1000);
-    }());
-    </script>
-
-    <!-- Carousel -->
-    <script>
-    (function () {
-      var carousel = document.querySelector('.hp-carousel');
-      if (!carousel) return;
-      var frames = carousel.querySelectorAll('.hp-c-frame');
-      if (frames.length < 2) return;
-      var idx = 0, timer = null;
-
-      function next() {
-        frames[idx].classList.remove('hp-c-active');
-        idx = (idx + 1) % frames.length;
-        frames[idx].classList.add('hp-c-active');
-      }
-
-      function start() { if (!timer) timer = setInterval(next, 4000); }
-      function stop()  { clearInterval(timer); timer = null; }
-
-      if ('IntersectionObserver' in window) {
-        new IntersectionObserver(function (entries) {
-          entries[0].isIntersecting ? start() : stop();
-        }, { threshold: 0.2 }).observe(carousel);
-      } else {
-        start();
-      }
-    }());
-    </script>
+    <script src="js/holiday-demos.js"></script>
 
   </body>
 

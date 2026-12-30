@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" color-scheme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' blob: data:; form-action 'none'; base-uri 'none'">
+  <script src="../shared/demo.js"></script>
+  <link rel="stylesheet" href="../shared/demo.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Door Check-in - Subin Holiday Party 2026</title>
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#070707">
+  <link rel="icon" href="../invitation/assets/img/favicon/favicon.ico" sizes="any">
+  <link rel="icon" href="../invitation/assets/img/favicon/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../shared/staff-ui.css">
+  <link rel="stylesheet" href="door.css">
+</head>
+<body class="ui-page">
+  <main class="door">
+    <header class="door-header ui-login-header">
+      <div class="door-auth ui-topbar" id="door-auth" hidden><button class="ui-glass ui-icon-button" id="door-lock" type="button" aria-label="Lock" title="Lock" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17v3H4V4h6v3M13 8l4 4-4 4M7 12h10"/></svg></button><span id="door-role" class="ui-glass ui-pill" hidden></span></div>
+      <p class="ui-eyebrow" id="door-eyebrow">Door check-in</p>
+      <h1 id="door-title"><span id="door-login-title"><span class="visually-hidden">Subin </span><img class="ui-login-art" src="../invitation/img/holiday-party-title-pass.svg" alt="Holiday Party" width="989" height="357"></span><span id="door-active-title" hidden>Door check-in</span></h1>
+      <p class="ui-subtitle" id="door-subtitle" hidden><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232 116 174 94 152 36a12 12 0 0 0-23 0l-21 58-59 22a12 12 0 0 0 0 23l59 21 21 58a12 12 0 0 0 23 0l22-58 58-21a12 12 0 0 0 0-23Z"/></svg> SUBIN HOLIDAY PARTY</p>
+    </header>
+
+    <section id="door-login" class="ui-card ui-login" aria-labelledby="login-title">
+      <p class="ui-message" id="door-guest-notice" hidden>This page is for event staff. Guests: show your QR code at the door.</p>
+      <h2 id="login-title" class="ui-section-title" tabindex="-1">Enter your PIN</h2>
+      <p class="ui-message">Demo: any PIN works</p>
+      <form id="login-form" novalidate>
+        <label class="ui-label" for="door-pin">PIN</label>
+        <input id="door-pin" class="ui-pin" name="pin" type="password" inputmode="numeric" autocomplete="off" required>
+        <button class="ui-button" type="submit">Unlock</button>
+        <p class="ui-message" id="login-message" role="alert"></p>
+      </form>
+    </section>
+
+    <div id="door-tabs" class="ui-tabs ui-glass" role="tablist" aria-label="Door tools" hidden>
+      <button id="tab-scan" type="button" role="tab" aria-controls="door-scan" aria-selected="true">Pass number</button>
+      <button id="tab-list" type="button" role="tab" aria-controls="door-list" aria-selected="false" tabindex="-1">Guest list</button>
+      <button data-admin hidden id="tab-whatsapp" inert type="button" role="tab" aria-controls="door-whatsapp" aria-selected="false" tabindex="-1">WhatsApp</button>
+    </div>
+
+    <section id="door-scan" role="tabpanel" aria-labelledby="tab-scan" hidden>
+      <h2 id="scan-title" class="ui-section-title" tabindex="-1">Pass number</h2>
+      <p class="ui-message" id="camera-message" role="status">Camera scanning is disabled in this demo. Enter a pass number.</p>
+      <form id="manual-form" novalidate>
+        <label class="ui-label" for="manual-code">Enter the pass number</label>
+        <div class="manual-row ui-field">
+          <input id="manual-code" name="code" autocomplete="off" autocapitalize="characters" placeholder="HP26-A1B2C3" required>
+          <button class="ui-button is-small" type="submit">Look up</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="door-list" role="tabpanel" aria-labelledby="tab-list" hidden>
+      <h2 id="list-title" class="ui-section-title" tabindex="-1">Guest list</h2>
+      <div id="guest-dashboard" class="guest-dashboard" data-admin hidden aria-label="Guest totals">
+        <button type="button" class="guest-stat is-checked" data-status="checked" aria-pressed="false">
+          <span class="guest-stat-label">Checked in</span><strong class="guest-stat-number">0</strong>
+          <span class="guest-stat-detail">of 0 approved people</span>
+        </button>
+        <button type="button" class="guest-stat" data-status="all" aria-pressed="true">
+          <span class="guest-stat-label">Registrations</span><strong class="guest-stat-number">0</strong><span class="guest-stat-detail">0 people</span>
+        </button>
+        <button type="button" class="guest-stat is-approved" data-status="Approved" aria-pressed="false">
+          <span class="guest-stat-label">Approved</span><strong class="guest-stat-number">0</strong><span class="guest-stat-detail">0 people</span>
+        </button>
+        <button type="button" class="guest-stat is-pending" data-status="Pending" aria-pressed="false">
+          <span class="guest-stat-label">Pending</span><strong class="guest-stat-number">0</strong><span class="guest-stat-detail">0 people</span>
+        </button>
+        <button type="button" class="guest-stat is-declined" data-status="Declined" aria-pressed="false">
+          <span class="guest-stat-label">Declined</span><strong class="guest-stat-number">0</strong><span class="guest-stat-detail">0 people</span>
+        </button>
+      </div>
+      <p id="guest-summary" role="status">Checked in: 0 of 0 people</p>
+      <div class="list-filters">
+        <div class="ui-search"><label class="visually-hidden" for="guest-search">Search guests</label><input id="guest-search" class="ui-field is-search" type="search" placeholder="Name, guest or pass number"></div>
+        <div class="status-controls"><label class="visually-hidden" for="guest-status">Status</label><select id="guest-status"><option value="all">All</option><option>Pending</option><option>Approved</option><option>Declined</option><option value="checked">Checked in</option></select><button id="guest-refresh" class="ui-glass ui-icon-button" type="button" aria-label="Refresh list" title="Refresh list"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6.1 6.1A8 8 0 0 1 20 12M4 12a8 8 0 0 0 13.9 5.9"/></svg></button>
+          <button data-admin hidden id="guest-export" class="ui-glass ui-icon-button" type="button" aria-label="Download Excel" title="Download Excel"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></button>
+          <button data-admin hidden id="guest-delete" class="ui-glass ui-icon-button" type="button" aria-label="Select guests to delete" title="Select guests to delete" aria-haspopup="dialog" aria-expanded="false" aria-controls="delete-dialog" disabled><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button>
+        </div>
+      </div>
+      <p id="guest-count" role="status"></p>
+      <p id="list-message" class="ui-message" role="status"></p>
+      <p id="admin-offline" class="ui-message" role="status" hidden>Export and delete need a connection</p>
+      <div class="guest-table-wrap"><table class="guest-table">
+        <thead><tr><th data-admin hidden scope="col"><label class="select-all"><input id="guest-all" class="ui-check" type="checkbox">Select all</label></th><th scope="col">Name</th><th scope="col">Status</th><th scope="col">Guest (+1)</th><th scope="col">Pass number</th><th data-admin hidden scope="col">Registered</th><th data-admin hidden scope="col">Checked in</th></tr></thead>
+        <tbody id="guest-rows"></tbody>
+      </table></div>
+      <div id="guest-sentinel" class="guest-pagination"><p id="guest-showing" role="status"></p><button id="guest-more" class="ui-button is-secondary" type="button" hidden>Show more</button></div>
+    </section>
+
+    <section id="door-whatsapp" inert role="tabpanel" aria-labelledby="tab-whatsapp" hidden>
+      <h2 id="whatsapp-title" class="ui-section-title">WhatsApp</h2>
+      <p id="wa-status" class="ui-message" role="status"></p>
+      <label class="ui-label" for="wa-message">Message</label>
+      <textarea id="wa-message" class="ui-field" rows="6"></textarea>
+      <button id="wa-reset" class="ui-link" type="button" hidden>Reset message</button>
+      <button id="wa-next" class="ui-glass ui-float" type="button">Send next</button>
+      <span id="wa-next-detail" class="ui-float-note"></span>
+      <p id="wa-progress" class="ui-section-note" role="status"></p>
+      <div class="list-filters">
+        <div class="ui-search"><label class="visually-hidden" for="wa-search">Search guests</label><input id="wa-search" class="ui-field is-search" type="search" placeholder="Name or phone"></div>
+        <div class="status-controls"><label class="visually-hidden" for="wa-filter">Status</label><select id="wa-filter"><option value="pending">To send</option><option value="sent">Sent</option><option value="all">All</option></select></div>
+      </div>
+      <div id="wa-rows"></div>
+      <button id="wa-more" class="ui-button is-secondary" type="button" hidden>Show more</button>
+    </section>
+
+    <section id="door-result" class="door-result ui-card" aria-labelledby="result-title" hidden>
+      <p class="result-icon" id="result-icon" aria-hidden="true"></p>
+      <h2 id="result-title" tabindex="-1"></h2>
+      <p class="result-name" id="result-name"></p>
+      <p id="result-guest" hidden></p>
+      <p class="result-meta" id="result-meta"></p>
+      <button class="ui-button is-primary" id="result-admit" type="button" hidden>Admit</button>
+      <button class="ui-button is-secondary" id="result-edit" type="button" hidden>Edit name</button>
+      <button class="ui-button is-secondary" id="result-add-guest" type="button" hidden>Add +1 guest</button>
+      <button class="ui-button is-secondary" id="result-photos-link" type="button" hidden>Copy photos link</button>
+      <p id="result-edit-message" role="status"></p>
+      <input id="result-photos-url" class="ui-field" type="text" aria-label="Photos link" readonly hidden>
+      <button class="ui-button is-secondary" id="result-next" type="button">Back to list</button>
+    </section>
+  </main>
+  <footer class="ui-footer">
+    <img class="ui-footer-logo" loading="lazy" decoding="async" width="280" height="104" src="../invitation/img/subin-logo.webp" alt="Subin Law">
+    <p>By using our website, you agree to our <a href="https://subin.com/privacy-policy/">Privacy Policy</a>.</p>
+    <a class="ui-powered" href="https://andelytica.com" target="_blank" rel="noopener" aria-label="Powered by Andelytica (opens andelytica.com)">
+      <span>Powered by</span>
+      <img src="../invitation/img/andelytica-logo.webp" alt="" width="2560" height="417" loading="lazy" decoding="async">
+    </a>
+  </footer>
+  <div id="delete-dialog" class="ui-menu ui-confirm" role="alertdialog" aria-labelledby="delete-confirm" aria-describedby="delete-description" inert aria-hidden="true">
+    <p id="delete-description" class="ui-confirm-text"></p>
+    <p id="delete-message" class="ui-confirm-text" role="status"></p>
+    <button id="delete-confirm" class="ui-confirm-button" type="button">Delete</button>
+  </div>
+  <!-- T448: admin name editor. -->
+  <dialog id="rename-dialog" class="ui-dialog" aria-labelledby="rename-title">
+    <h2 id="rename-title" class="ui-section-title">Edit name</h2>
+    <form id="rename-form" novalidate>
+      <div class="rename-field"><label class="ui-label" for="rename-firstName">First name</label><input id="rename-firstName" class="ui-field" maxlength="200" aria-describedby="error-firstName"><p id="error-firstName" class="rename-error"></p></div>
+      <div class="rename-field"><label class="ui-label" for="rename-middleInitial">M.I.</label><input id="rename-middleInitial" class="ui-field" maxlength="3" aria-describedby="error-middleInitial"><p id="error-middleInitial" class="rename-error"></p></div>
+      <div class="rename-field"><label class="ui-label" for="rename-lastName">Last name</label><input id="rename-lastName" class="ui-field" maxlength="200" aria-describedby="error-lastName"><p id="error-lastName" class="rename-error"></p></div>
+      <div class="rename-field" data-guest><label class="ui-label" for="rename-guestFirstName">Guest first name</label><input id="rename-guestFirstName" class="ui-field" maxlength="200" aria-describedby="error-guestFirstName"><p id="error-guestFirstName" class="rename-error"></p></div>
+      <div class="rename-field" data-guest><label class="ui-label" for="rename-guestMiddleInitial">Guest M.I.</label><input id="rename-guestMiddleInitial" class="ui-field" maxlength="3" aria-describedby="error-guestMiddleInitial"><p id="error-guestMiddleInitial" class="rename-error"></p></div>
+      <div class="rename-field" data-guest><label class="ui-label" for="rename-guestLastName">Guest last name</label><input id="rename-guestLastName" class="ui-field" maxlength="200" aria-describedby="error-guestLastName"><p id="error-guestLastName" class="rename-error"></p></div>
+      <p id="rename-message" class="ui-message" role="status"></p>
+      <div class="list-actions"><button id="rename-cancel" class="ui-button is-secondary" type="button">Cancel</button><button id="rename-save" class="ui-button" type="submit">Save</button></div>
+    </form>
+  </dialog>
+  <dialog id="guest-dialog" class="ui-dialog" aria-labelledby="guest-title">
+    <h2 id="guest-title" class="ui-section-title">Add +1 guest</h2>
+    <form id="guest-form" novalidate>
+      <div class="rename-field"><label class="ui-label" for="guest-guestFirstName">Guest first name</label><input id="guest-guestFirstName" class="ui-field" maxlength="200" aria-describedby="guest-error-guestFirstName"><p id="guest-error-guestFirstName" class="rename-error"></p></div>
+      <div class="rename-field"><label class="ui-label" for="guest-guestMiddleInitial">Guest M.I.</label><input id="guest-guestMiddleInitial" class="ui-field" maxlength="3" aria-describedby="guest-error-guestMiddleInitial"><p id="guest-error-guestMiddleInitial" class="rename-error"></p></div>
+      <div class="rename-field"><label class="ui-label" for="guest-guestLastName">Guest last name</label><input id="guest-guestLastName" class="ui-field" maxlength="200" aria-describedby="guest-error-guestLastName"><p id="guest-error-guestLastName" class="rename-error"></p></div>
+      <p id="guest-message" class="ui-message" role="status"></p>
+      <div class="list-actions"><button id="guest-cancel" class="ui-button is-secondary" type="button">Cancel</button><button id="guest-save" class="ui-button" type="submit">Save</button></div>
+    </form>
+  </dialog>
+  <script src="../shared/staff-ui.js" defer></script>
+  <script src="xlsx.js" defer></script>
+  <script src="door.js" defer></script>
+</body>
+</html>

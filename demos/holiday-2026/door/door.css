@@ -1,0 +1,108 @@
+/* Door check-in: layout only. Type, buttons, glass, menus and motion come from staff-ui.css (T548, ADR-19). */
+.door { max-width: 480px; margin: 0 auto; padding: max(32px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left)); }
+@media (min-width: 768px) { .door { padding-top: 64px; } }
+.door.has-session { max-width: calc(var(--ui-width) + 32px); padding-top: max(16px, env(safe-area-inset-top)); }
+.door-auth { margin-bottom: 20px; }
+.door.has-session .door-header { margin-bottom: 20px; }
+#door-connection { margin-bottom: 0; color: var(--ui-gold); text-align: center; }
+.ui-tabs { margin-bottom: 24px; }
+.door > section { min-width: 0; }
+#door-scan, #door-result { max-width: 480px; margin-inline: auto; }
+#door-whatsapp { max-width: 640px; margin-inline: auto; }
+#door-list > .ui-section-title, #door-scan > .ui-section-title { margin-bottom: 14px; }
+[tabindex="-1"]:focus-visible { outline: none; }
+
+/* Scan */
+.door-camera { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: var(--ui-radius-tile); background: #000; }
+.door-camera video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.door-frame { position: absolute; inset: 18%; border: 3px solid var(--ui-gold); border-radius: 16px; box-shadow: 0 0 0 999px rgba(0,0,0,.35); pointer-events: none; } /* Exception: the camera guide is a mask, not a control. */
+.manual-row { display: flex; align-items: stretch; padding: 3px; }
+.manual-row input { flex: 1; min-width: 0; padding: 0 15px; border: 0; background: transparent; }
+.ui-page .manual-row input:focus-visible { outline: none; }
+.manual-row:focus-within { outline: 2px solid var(--ui-text); outline-offset: -2px; }
+
+/* Result: green, amber or red at a glance. */
+.door-result { text-align: center; }
+.door-result.is-ok { color: var(--ui-ok); border-color: var(--ui-ok); }
+.door-result.is-warn { color: var(--ui-warn); border-color: var(--ui-warn); }
+.door-result.is-bad { color: var(--ui-bad); border-color: var(--ui-bad); }
+.door-result p { margin: 4px 0; font-size: var(--ui-size-action); overflow-wrap: anywhere; }
+.door-result h2 { margin: 10px 0 6px; font-size: var(--ui-size-heading); }
+.door-result .result-icon { margin: 0; font-size: 56px; font-weight: var(--ui-weight-bold); line-height: 1; } /* Exception: seen from a distance at the door. */
+.door-result .result-name { margin: 8px 0 4px; font-size: var(--ui-size-figure); font-weight: var(--ui-weight-bold); line-height: 1.15; }
+.door-result .result-meta { font-size: var(--ui-size-small); letter-spacing: .04em; opacity: .9; }
+.door-result .ui-button.is-secondary { border-color: currentColor; color: inherit; }
+#result-photos-url { margin-top: 12px; }
+
+/* Totals */
+.guest-dashboard { display: flex; gap: 8px; margin-bottom: 16px; padding-bottom: 8px; overflow-x: auto; overscroll-behavior-x: contain; }
+.guest-stat { display: flex; flex: 0 0 130px; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; padding: 14px; border: 1px solid transparent; border-radius: var(--ui-radius-tile); background: var(--ui-fill); text-align: left; transition: background-color var(--ui-hover), border-color var(--ui-hover); }
+.guest-stat[aria-pressed="true"] { border-color: var(--ui-text); }
+.guest-stat-number { order: -1; font-size: var(--ui-size-figure); line-height: 1.15; }
+.guest-stat-label, .guest-stat-detail { color: var(--ui-muted); font-size: var(--ui-size-caption); }
+@media (hover: hover) { .guest-stat:hover { background: var(--ui-fill-hover); } }
+@media (min-width: 768px) {
+  .guest-dashboard { overflow: visible; }
+  .guest-stat { flex: 1 1 0; }
+}
+
+/* Search and filters */
+.list-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.list-filters .ui-search { flex: 1 1 200px; min-width: 0; }
+.status-controls { display: flex; align-items: center; gap: 8px; }
+#guest-delete:enabled { color: var(--ui-danger); }
+#guest-refresh.is-loading svg { animation: door-refresh 1s linear infinite; }
+@keyframes door-refresh { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #guest-refresh.is-loading svg { animation: none; } }
+
+/* Guest list: a compact list up to tablets, a table from 1024px. */
+.guest-table-wrap { max-width: 100%; overflow-x: auto; }
+.guest-table { width: 100%; border-collapse: collapse; font-size: var(--ui-size-small); }
+.guest-table th, .guest-table td { padding: 10px 8px; border-bottom: 1px solid var(--ui-line); text-align: left; }
+.guest-table td { overflow-wrap: anywhere; }
+.guest-table :is(th, td):first-child { padding-left: 0; }
+.guest-table tbody tr { cursor: pointer; transition: background-color var(--ui-hover); }
+.guest-table small { display: block; margin-top: 2px; color: var(--ui-muted); font-size: var(--ui-size-caption); }
+.guest-table td:is([data-label="Pass number"], [data-label="Registered"], [data-label="Checked in"]) { white-space: nowrap; overflow-wrap: normal; }
+.select-all { display: flex; align-items: center; gap: 4px; color: var(--ui-muted); font-size: var(--ui-size-small); font-weight: var(--ui-weight); white-space: nowrap; }
+.guest-name { padding: 0; border: 0; background: none; font-size: var(--ui-size-body); font-weight: var(--ui-weight-bold); line-height: 1.3; text-align: left; overflow-wrap: anywhere; }
+.guest-mobile-details { display: none; }
+.guest-pagination { min-height: 48px; color: var(--ui-muted); font-size: var(--ui-size-small); }
+@media (hover: hover) { .guest-table tbody tr:hover { background: var(--ui-fill-soft); } }
+@media (max-width: 1023.98px) {
+  .guest-table, .guest-table thead, .guest-table tbody, .guest-table thead tr { display: block; }
+  .guest-table thead th { display: none; }
+  .guest-table thead th:first-child { display: block; padding: 0; border: 0; }
+  .guest-table tbody tr { display: grid; grid-template-columns: 44px minmax(0,1fr) auto; column-gap: 8px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--ui-line); }
+  .guest-table.is-door tbody tr { grid-template-columns: minmax(0,1fr) auto; }
+  .guest-table tbody td { display: none; padding: 0; border: 0; }
+  .guest-table.is-admin tbody td:nth-child(-n+3), .guest-table.is-door tbody td:nth-child(2), .guest-table.is-door tbody td:nth-child(3) { display: block; }
+  .guest-table tbody td small { display: none; }
+  .guest-mobile-details { display: block; margin-top: 3px; color: var(--ui-muted); font-size: var(--ui-size-caption); line-height: 1.4; }
+}
+
+/* WhatsApp */
+#wa-status { margin-top: 0; }
+#wa-progress { margin: 0; }
+#door-whatsapp .list-filters { margin-top: 24px; }
+#wa-next { width: min(300px, 100%); }
+.wa-row { padding: 14px 0; border-bottom: 1px solid var(--ui-line); overflow-wrap: anywhere; }
+.wa-row p { margin: 2px 0 0; color: var(--ui-muted); font-size: var(--ui-size-small); }
+.wa-row .wa-warning { color: var(--ui-warn); }
+.wa-row-main { display: flex; align-items: center; gap: 12px; }
+.wa-row-info { flex: 1; min-width: 0; }
+.wa-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.wa-icon { flex: none; width: var(--ui-icon); height: var(--ui-icon); }
+body.showing-whatsapp .ui-footer { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+
+/* Form windows */
+.ui-dialog .ui-section-title { margin-bottom: 14px; }
+.rename-field { margin-bottom: 12px; }
+.rename-error { margin: 4px 0; color: var(--ui-bad); font-size: var(--ui-size-small); }
+.rename-error:empty { display: none; }
+.list-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.list-actions .ui-button { flex: 1 1 120px; width: auto; margin: 0; }
+.dialog-open { overflow: hidden; }
+
+/* DEMO: staff messaging is unavailable. */
+#tab-whatsapp, #door-whatsapp { display: none !important; }
