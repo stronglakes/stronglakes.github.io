@@ -52,6 +52,7 @@
  *  35. Color Switch
  *  36. Scroll to Top Button
  *  37. Parallax Universal
+ *  38. Lazy Videos
  *
  * ------------------------------------------------
  * Table of Contents End
@@ -63,14 +64,15 @@ gsap.registerPlugin(Flip);
 // --------------------------------------------- //
 // Loader & Loading Animation Start
 // --------------------------------------------- //
-const content = document.querySelector('body');
-const imgLoad = imagesLoaded(content);
 const loadingWrap = document.querySelector('.loading-wrap');
 const loadingItems = loadingWrap.querySelectorAll('.loading__item');
 const fadeInItems = document.querySelectorAll('.loading__fade');
+const loaderImages = loadingWrap.querySelectorAll('img:not([loading="lazy"])');
+const counterElement = document.querySelector(".loader__count .count__text");
+let counterTimer;
+let loaderExitStarted = false;
 
 function startLoader() {
-  let counterElement = document.querySelector(".loader__count .count__text");
   let currentValue = 0;
   function updateCounter() {
     if (currentValue < 100) {
@@ -78,24 +80,50 @@ function startLoader() {
       currentValue = Math.min(currentValue + increment, 100);
       counterElement.textContent = currentValue;
       let delay = Math.floor(Math.random() * 120) + 25;
-      setTimeout(updateCounter, delay);
+      counterTimer = setTimeout(updateCounter, delay);
     }
   }
   updateCounter();
 }
 startLoader();
 
-imgLoad.on('always', instance => {
-  hideLoader();
-  pageAppearance();
+function startLoaderExit() {
+  if (loaderExitStarted) return;
+  loaderExitStarted = true;
+  clearTimeout(loaderTimeout);
+  $(function() {
+    requestAnimationFrame(function() {
+      clearTimeout(counterTimer);
+      counterElement.textContent = 100;
+      hideLoader();
+      pageAppearance();
+    });
+  });
+}
+
+const loaderTimeout = setTimeout(startLoaderExit, 2500);
+const loaderImagesReady = new Promise(function(resolve) {
+  if (loaderImages.length) {
+    imagesLoaded(loaderImages).on('always', resolve);
+  } else {
+    resolve();
+  }
 });
+const loaderFontsReady = Promise.resolve().then(function() {
+  if (!document.fonts || !document.fonts.load) return;
+  return Promise.all([
+    document.fonts.load('400 1em "Funnel Sans"'),
+    document.fonts.load('600 1em "Funnel Display"')
+  ]);
+}).catch(function() {});
+Promise.all([loaderImagesReady, loaderFontsReady]).then(startLoaderExit);
 
 function hideLoader() {
-  gsap.to(".loader__count", { duration: 0.8, ease: 'power2.in', y: "100%", delay: 1.8 });
-  gsap.to(".loader__wrapper", { duration: 0.8, ease: 'power4.in', y: "-100%", delay: 2.2 });
+  gsap.to(".loader__count", { duration: 0.5, ease: 'power2.in', y: "100%", delay: 0.1 });
+  gsap.to(".loader__wrapper", { duration: 0.7, ease: 'power4.in', y: "-100%", delay: 0.3 });
   setTimeout(() => {
     document.getElementById("loader").classList.add("loaded");
-  }, 3200);
+  }, 1100);
 }
 
 function pageAppearance() {
@@ -106,11 +134,11 @@ function pageAppearance() {
     startAt: {y: 120},
     y: 0,
     opacity: 1,
-    delay: 0.8,
+    delay: 0,
     stagger: 0.08
   }, '>-=1.1');
   gsap.set(fadeInItems, { opacity: 0 });
-  gsap.to(fadeInItems, { duration: 0.8, ease: 'none', opacity: 1, delay: 3.2 });
+  gsap.to(fadeInItems, { duration: 0.8, ease: 'none', opacity: 1, delay: 1.1 });
 }
 // --------------------------------------------- //
 // Loader & Loading Animation End
@@ -548,9 +576,19 @@ $(function() {
   // --------------------------------------------- //
   // Layout Masonry After Each Image Loads Start
   // --------------------------------------------- //
-  $('.mxd-projects-masonry__gallery').imagesLoaded().progress( function() {
-    $('.mxd-projects-masonry__gallery').masonry('layout');
-    ScrollTrigger.refresh();
+  $('.mxd-projects-masonry__gallery').each(function() {
+    var $gallery = $(this);
+    function refreshGalleryLayout() {
+      $gallery.masonry('layout');
+      ScrollTrigger.refresh();
+    }
+    refreshGalleryLayout();
+    loaderFontsReady.then(refreshGalleryLayout);
+    $gallery.find('img').each(function() {
+      if (!this.complete) {
+        $(this).on('load', refreshGalleryLayout);
+      }
+    });
   });
   // --------------------------------------------- //
   // Layout Masonry After Each Image Loads End
@@ -1506,4 +1544,54 @@ gsap.to("[data-speed]", {
 });
 // --------------------------------------------- //
 // Parallax Universal End
+// --------------------------------------------- //
+// --------------------------------------------- //
+// Lazy Videos Start
+// --------------------------------------------- //
+const lazyVideos = document.querySelectorAll('[data-lazy-video]');
+
+function loadVideoPoster(video) {
+  if (video.dataset.poster) {
+    video.poster = video.dataset.poster;
+    delete video.dataset.poster;
+  }
+}
+
+function playLazyVideo(video) {
+  const playPromise = video.play();
+  if (playPromise !== undefined) playPromise.catch(() => {});
+}
+
+if ('IntersectionObserver' in window) {
+  const posterObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        loadVideoPoster(entry.target);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: '800px 0px' });
+
+  const videoObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        playLazyVideo(entry.target);
+      } else {
+        entry.target.pause();
+      }
+    });
+  }, { rootMargin: '200px 0px' });
+
+  lazyVideos.forEach(video => {
+    posterObserver.observe(video);
+    videoObserver.observe(video);
+  });
+} else {
+  lazyVideos.forEach(video => {
+    loadVideoPoster(video);
+    playLazyVideo(video);
+  });
+}
+// --------------------------------------------- //
+// Lazy Videos End
 // --------------------------------------------- //

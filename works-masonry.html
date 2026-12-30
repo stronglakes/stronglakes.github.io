@@ -16,6 +16,9 @@
     <meta property="og:title" content="Proyectos — Luis Fernando Fuertes">
     <meta property="og:description" content="Portafolio de proyectos de Luis Fernando Fuertes (@stronglakes).">
     <meta property="og:url" content="https://stronglakes.github.io/works-masonry.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300..800&family=Funnel+Sans:ital,wght@0,300..800;1,300..800&display=swap">
     <link rel="stylesheet" type="text/css" href="css/loaders/loader.css">
     <link rel="stylesheet" type="text/css" href="css/plugins.css">
     <link rel="stylesheet" type="text/css" href="css/main.css">
@@ -32,7 +35,8 @@
       }
     </style>
     <style>
-      .headline-img-07::before { display: none !important; }
+      .headline-img-07::before { display: none !important; background-image: none; }
+      #lupa-masonry-preview { background-color: #5d5d5d; background-image: none; }
       .mxd-headline-video {
         display: inline-block;
         vertical-align: middle;
@@ -111,15 +115,15 @@
                   <!-- Título -->
                   <div class="col-12 col-xl-6 mxd-projects-masonry__title headline-title">
                     <div class="mxd-block__inner-headline">
-                      <h1 class="inner-headline__title headline-img-07"><video class="mxd-headline-video" autoplay muted loop playsinline><source src="video/codigo.mp4" type="video/mp4"></video>Proyectos<br>con propósito</h1>
+                      <h1 class="inner-headline__title headline-img-07"><video preload="none" data-lazy-video width="480" height="270" poster="video/opt/codigo.webp" class="mxd-headline-video" muted loop playsinline><source src="video/opt/codigo.mp4" type="video/mp4"></video>Proyectos<br>con propósito</h1>
                     </div>
                   </div>
 
                   <!-- Visit Quito -->
                   <div class="col-12 col-xl-6 mxd-project-item mxd-projects-masonry__item">
                     <a class="mxd-project-item__media masonry-media" href="project-details-visit-quito.html">
-                      <video class="mxd-project-item__preview masonry-preview parallax-img-small" autoplay muted loop playsinline style="object-fit:cover;width:100%;">
-                        <source src="video/visit-quito.mp4" type="video/mp4">
+                      <video preload="none" data-lazy-video width="800" height="800" data-poster="video/opt/visit-quito.webp" class="mxd-project-item__preview masonry-preview parallax-img-small" muted loop playsinline style="object-fit:cover;width:100%;">
+                        <source src="video/opt/visit-quito.mp4" type="video/mp4">
                       </video>
                       <div class="mxd-project-item__tags">
                         <span class="tag tag-default tag-permanent">UX/UI</span>
@@ -137,7 +141,7 @@
                   <!-- Farmacias Económicas -->
                   <div class="col-12 col-xl-6 mxd-project-item mxd-projects-masonry__item">
                     <a class="mxd-project-item__media masonry-media" href="project-details-farmacias-economicas.html">
-                      <div class="mxd-project-item__preview masonry-preview preview-image-7 parallax-img-small" style="background-image: url('img/works/farmacias-economicas/proyecto-farmacias-economicas.png');"></div>
+                      <div class="mxd-project-item__preview masonry-preview preview-image-7 parallax-img-small" style="background-image: url('img/works/farmacias-economicas/proyecto-farmacias-economicas.webp');"></div>
                       <div class="mxd-project-item__tags">
                         <span class="tag tag-default tag-permanent">AI Chatbot</span>
                         <span class="tag tag-default tag-permanent">E-commerce</span>
@@ -173,8 +177,8 @@
                   <div class="col-12 col-xl-6 mxd-project-item mxd-projects-masonry__item">
                     <a class="mxd-project-item__media masonry-media" href="project-details-ituran.html">
                       <div class="mxd-project-item__preview masonry-preview" style="position:relative;overflow:hidden;">
-                        <video autoplay muted loop playsinline style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;pointer-events:none;">
-                          <source src="video/ituran/rastreo.mp4" type="video/mp4">
+                        <video preload="none" data-lazy-video width="1280" height="720" data-poster="video/opt/rastreo.webp" muted loop playsinline style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;pointer-events:none;">
+                          <source src="video/opt/rastreo.mp4" type="video/mp4">
                         </video>
                       </div>
                       <div class="mxd-project-item__tags">
@@ -194,8 +198,8 @@
                   <div class="col-12 col-xl-6 mxd-project-item mxd-projects-masonry__item">
                     <a class="mxd-project-item__media masonry-media" href="project-details-adopta-club.html">
                       <div class="mxd-project-item__preview masonry-preview" style="position:relative;overflow:hidden;">
-                        <video autoplay muted loop playsinline style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;pointer-events:none;">
-                          <source src="video/adopta-club/adopta-club.mp4" type="video/mp4">
+                        <video preload="none" data-lazy-video width="1280" height="720" data-poster="video/opt/adopta-club.webp" muted loop playsinline style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;pointer-events:none;">
+                          <source src="video/opt/adopta-club.mp4" type="video/mp4">
                         </video>
                       </div>
                       <div class="mxd-project-item__tags">
@@ -247,8 +251,8 @@
                   <!-- LOPDP AVL -->
                   <div class="col-12 col-xl-6 mxd-project-item mxd-projects-masonry__item">
                     <a class="mxd-project-item__media masonry-media" href="project-details-lopdp-avl.html">
-                      <video class="mxd-project-item__preview masonry-preview parallax-img-small" autoplay muted loop playsinline style="object-fit:cover;">
-                        <source src="https://avl.com.ec/wp-content/uploads/2025/11/AVL_VIDEO_HOME_MOBILE.mp4" type="video/mp4">
+                      <video preload="none" data-lazy-video width="720" height="1280" data-poster="video/opt/avl-home.webp" class="mxd-project-item__preview masonry-preview parallax-img-small" muted loop playsinline style="object-fit:cover;">
+                        <source src="video/opt/avl-home.mp4" type="video/mp4">
                       </video>
                       <div class="mxd-project-item__tags">
                         <span class="tag tag-default tag-permanent">LOPDP</span>
@@ -286,7 +290,7 @@
                         </div>
                       </div>
                       <div class="mxd-services-cards__image mxd-services-cards-image-3 subin-image-wrap">
-                        <img class="image-2 img-float" src="img/works/subin-migracion/subin-migracion.png" alt="Subin — Migración CMS">
+                        <img class="image-2 img-float" src="img/works/subin-migracion/subin-migracion-1220.webp" alt="Subin — Migración CMS" decoding="async" loading="lazy" width="1220" height="1220">
                       </div>
                     </div>
                   </div>
